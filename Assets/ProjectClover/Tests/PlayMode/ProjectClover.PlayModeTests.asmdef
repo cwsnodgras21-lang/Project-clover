@@ -1,0 +1,5 @@
+{
+  "name": "ProjectClover.PlayModeTests",
+  "rootNamespace": "ProjectClover.Tests",
+  "optionalUnityReferences": ["TestAssemblies"]
+}

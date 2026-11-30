@@ -1,0 +1,7 @@
+{
+  "name": "ProjectClover.EditModeTests",
+  "rootNamespace": "ProjectClover.Tests",
+  "references": ["ProjectClover.Editor"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

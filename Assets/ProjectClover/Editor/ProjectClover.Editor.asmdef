@@ -1,0 +1,5 @@
+{
+  "name": "ProjectClover.Editor",
+  "rootNamespace": "ProjectClover.Editor",
+  "includePlatforms": ["Editor"]
+}
