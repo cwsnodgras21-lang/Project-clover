@@ -39,9 +39,7 @@ Unity must have a usable license for the account running the process. First impo
 
 ## Browser
 
-A merge does not publish this repository. Vercel cannot compile Unity, so the [web workflow](.github/workflows/web.yml) builds the Web player on GitHub and deploys that folder. A pull request gets a preview URL on the PR. A merge to `main` updates the production site. The repository `vercel.json` turns off Vercel's own Git deployments so a source push cannot replace the game with a 404.
-
-The workflow runs after these Actions secrets exist: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. See [deploy/web/README.md](deploy/web/README.md).
+The playable page is a local Unity Web build deployed with the Vercel CLI, the same way as [factory-reset](https://github.com/cwsnodgras21-lang/factory-reset). Follow [deploy/web/README.md](deploy/web/README.md). No GitHub Actions secrets are used. Install Web Build Support for 6000.3.29f1 before the first build.
 
 ## iPhone build path
 
