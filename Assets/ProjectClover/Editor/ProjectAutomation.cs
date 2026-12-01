@@ -11,7 +11,7 @@ namespace ProjectClover.Editor
     public static class ProjectAutomation
     {
         public const string EditorVersion = "6000.3.29f1";
-        public const string StartupScene = "Assets/Scenes/SampleScene.unity";
+        public const string StartupScene = "Assets/Scenes/CloverVillage.unity";
 
         // Explicit one-time setup; ordinary validation never changes project settings.
         public static void Configure()

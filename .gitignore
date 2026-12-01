@@ -29,3 +29,7 @@ crashlytics-build.properties
 *.p12
 *.mobileprovision
 *.keystore
+*.blend1
+*.blend2
+# Rebuilt by the Unity authoring recipe for Blender ingestion.
+/ArtSource/Rabbit/rabbit-mesh.json
