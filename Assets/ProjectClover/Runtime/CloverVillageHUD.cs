@@ -13,6 +13,7 @@ namespace ProjectClover
         void Awake()
         {
             var save=CloverSaveSystem.Current;QuestAccepted=save.questAccepted;RewardClaimed=save.rewardClaimed;CollectedCount=Mathf.Min(totalClovers,save.collectedClovers.Count);
+            if(!QuestAccepted)ShowMessage("Follow the stone path to the Bluebell shop and meet Saffron.");
         }
         void OnEnable() { CloverCollectible.Collected += Collect; }
         void OnDisable() { CloverCollectible.Collected -= Collect; }
