@@ -48,7 +48,19 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6392923737610122099, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
+    - target: {fileID: -5891967724796941509, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
     - target: {fileID: -4044878351151139781, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
+    - target: {fileID: -3604184782135272226, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
@@ -60,7 +72,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: RabbitRigged
       objectReference: {fileID: 0}
-    - target: {fileID: 2434478538580968680, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+    - target: {fileID: 2030004740469765298, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
+    - target: {fileID: 4418490322996148629, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
@@ -68,6 +84,14 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: ba5674c2ba54c7347b712dafc05aad14, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8513728576151110675, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

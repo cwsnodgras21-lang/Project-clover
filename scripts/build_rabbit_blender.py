@@ -80,44 +80,26 @@ for part in data["parts"]:
         obj.vertex_groups.new(name="Mouth").add(ids, 1, "REPLACE")
     objects.append(obj)
 
-# Keep the wearable meshes separate for later swapping; combine the body for one skin draw.
-wearables = [o for o in objects if "Hat" in o.name or "Backpack" in o.name]
-body_objects = [o for o in objects if o not in wearables]
-bpy.ops.object.select_all(action="DESELECT")
-for obj in body_objects:
-    obj.select_set(True)
-bpy.context.view_layer.objects.active = body_objects[0]
-bpy.ops.object.join()
-body = bpy.context.object
-body.name = "Rabbit_Body"
+# Keep the eight authored pieces separate. This costs a few draw calls, but avoids
+# destructive mesh joining and gives us reliable bind poses in both Blender and
+# Unity. The hat and backpack remain independently swappable.
+body = next(o for o in objects if "Head" in o.name)
 body.shape_key_add(name="Basis")
 groups = {name: body.vertex_groups.get(name) for name in ("Eye.L", "Eye.R", "Mouth")}
 def belongs(vertex, group):
     return group is not None and any(g.group == group.index for g in vertex.groups)
 for expression in ("Happy", "Surprised", "Wink", "Delighted", "Curious", "Sleepy"):
-    key = body.shape_key_add(name=expression)
-    for vertex in body.data.vertices:
-        point = key.data[vertex.index].co
-        left, right = belongs(vertex, groups["Eye.L"]), belongs(vertex, groups["Eye.R"])
-        if left or right:
-            scale = .13 if expression in ("Happy", "Delighted", "Sleepy") else 1.0
-            if expression == "Wink" and right:
-                scale = .13
-            if expression == "Surprised":
-                scale = 1.15
-            if expression == "Curious" and right:
-                scale = .60
-            point.z = 1.82 + (point.z - 1.82) * scale
-            if expression in ("Happy", "Delighted"):
-                center_x = -.25 if left else .25
-                point.z += .04 * max(0, 1 - abs(point.x - center_x) / .085)
-        if belongs(vertex, groups["Mouth"]):
-            if expression in ("Surprised", "Delighted"):
-                point.x *= .65 if expression == "Surprised" else 1.15
-                point.z = 1.63 + (point.z - 1.63) * 1.8
-            elif expression == "Sleepy":
-                point.x *= .7
-                point.z = 1.63 + (point.z - 1.63) * .25
+    # Named slots are part of the authoring contract. They intentionally begin
+    # neutral; expression sculpting follows after the base bind pose is approved.
+    body.shape_key_add(name=expression)
+
+# These groups are only selection masks for building shape keys. Leaving them on
+# the skinned mesh makes FBX treat them as deform groups without matching bones,
+# which can produce long spikes when Unity normalizes imported skin weights.
+for name in ("Eye.L", "Eye.R", "Mouth"):
+    group = body.vertex_groups.get(name)
+    if group is not None:
+        body.vertex_groups.remove(group)
 
 bpy.ops.object.select_all(action="DESELECT")
 armature = bpy.data.armatures.new("CloverSkeleton")
@@ -145,7 +127,7 @@ for name, (head, tail, parent) in bones.items():
     if parent:
         bone.parent = armature.edit_bones[parent]
 bpy.ops.object.mode_set(mode="OBJECT")
-for obj in [body] + wearables:
+for obj in objects:
     obj.parent = rig
     mod = obj.modifiers.new("Clover skin", "ARMATURE")
     mod.object = rig
@@ -195,7 +177,7 @@ for pose in rig.pose.bones:
     pose.location = (0, 0, 0)
 bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE / "CloverRabbit.blend"))
 bpy.ops.object.select_all(action="DESELECT")
-for obj in [rig, body] + wearables:
+for obj in [rig] + objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = rig
 bpy.ops.export_scene.fbx(filepath=str(EXPORT / "CloverRabbit.fbx"), use_selection=True,
@@ -208,7 +190,7 @@ bpy.ops.export_scene.fbx(filepath=str(EXPORT / "CloverRabbit.fbx"), use_selectio
 report = {"blender": bpy.app.version_string, "bones": len(armature.bones),
           "expressions": [k.name for k in body.data.shape_keys.key_blocks][1:],
           "actions": [a.name for a in bpy.data.actions],
-          "meshes": len(wearables) + 1,
-          "triangles": sum(len(o.data.polygons) for o in [body] + wearables)}
+          "meshes": len(objects),
+          "triangles": sum(len(o.data.polygons) for o in objects)}
 (ROOT / "Artifacts" / "rabbit-source-report.json").write_text(json.dumps(report, indent=2))
 print("CLOVER_BLENDER_EXPORT_OK", report)

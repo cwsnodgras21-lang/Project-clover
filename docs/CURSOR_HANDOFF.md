@@ -2,9 +2,13 @@
 
 Prepared November 30, 2026. Read this document and visually inspect all six linked images before implementing.
 
+## November 30, 2026 implementation update
+
+The first village corner is now implemented on `feat/first-village-art` and pushed to GitHub. Blender 5.3 is installed and used to generate the editable rabbit source and FBX. The latest local fixes produce a clean character render and passing animation test. Start with [the current art pipeline and limitations](design/ART_PIPELINE.md); the original plan below remains useful design context but its statements that implementation has not started are historical.
+
 ## Objective and current authorization
 
-Build a 3D cozy adventure and life simulation game in Unity, targeting iPhone first. Project Clover is a development codename, not a final commercial name. The user approved the asset plan below and asked to implement the first visual milestone. Work was interrupted to prepare this handoff before any milestone implementation began.
+Build a 3D cozy adventure and life simulation game in Unity, targeting iPhone first. Project Clover is a development codename, not a final commercial name. The user approved the asset plan below and asked to implement the first visual milestone. That milestone now exists; continue from the implementation update above.
 
 **Next deliverable: one polished village corner containing the reference rabbit, a cottage, shopfront, stone path, pond, bridge, and reusable vegetation/props.** Match the supplied art rather than inventing a different style or stopping at generic primitive placeholders. Establish reusable production assets and a visually verified scene before expanding into a full world.
 

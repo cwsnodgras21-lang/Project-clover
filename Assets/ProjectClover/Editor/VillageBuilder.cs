@@ -201,7 +201,7 @@ namespace ProjectClover.Editor
             var clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")).ToArray();
             foreach(var clip in clips){var state=machine.AddState(clip.name);state.motion=clip;if(clip.name=="Idle")machine.defaultState=state;}
             EditorUtility.SetDirty(machine);EditorUtility.SetDirty(controller);AssetDatabase.SaveAssets();
-            var animator=go.GetComponent<Animator>();if(!animator)animator=go.AddComponent<Animator>();animator.runtimeAnimatorController=controller;animator.applyRootMotion=false;
+            var animator=go.GetComponent<Animator>();if(!animator)animator=go.AddComponent<Animator>();animator.runtimeAnimatorController=controller;animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
             var collider=go.AddComponent<CapsuleCollider>();collider.center=V(0,1.1f,0);collider.height=2.2f;collider.radius=.4f;
             PrefabUtility.SaveAsPrefabAsset(go,$"{Root}/Prefabs/RabbitRigged.prefab");UnityEngine.Object.DestroyImmediate(go);
             EditorSceneManager.OpenScene(ScenePath);
@@ -211,6 +211,19 @@ namespace ProjectClover.Editor
             var replacement=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Prefabs/RabbitRigged.prefab"));replacement.transform.SetParent(parent);replacement.transform.SetPositionAndRotation(position,rotation);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());AssetDatabase.SaveAssets();
             Debug.Log("CLOVER_RABBIT_INTEGRATED: "+string.Join(", ",clips.Select(c=>c.name)));
+        }
+        public static void LogRabbitAnimationBindings()
+        {
+            string path=$"{Root}/Models/CloverRabbit.fbx";
+            foreach(var clip in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")))
+            {
+                var bindings=AnimationUtility.GetCurveBindings(clip);
+                Debug.Log($"CLOVER_CLIP {clip.name} {clip.length:F3}s bindings={bindings.Length}: "+string.Join(" | ",bindings.Take(12).Select(b=>$"{b.path}:{b.propertyName}")));
+                if(clip.name=="Walk")foreach(var binding in bindings.Where(b=>b.path.EndsWith("Foot.L")&&b.propertyName.Contains("Rotation")))
+                {
+                    var curve=AnimationUtility.GetEditorCurve(clip,binding);Debug.Log($"CLOVER_WALK_CURVE {binding.path}:{binding.propertyName} keys={curve.length} range={curve.keys.Min(k=>k.value):F4}..{curve.keys.Max(k=>k.value):F4}");
+                }
+            }
         }
         [Serializable] public class SourcePart { public string name; public Vector3[] vertices; public Vector3[] normals; public Color[] colors; public int[] triangles; }
         [Serializable] public class SourceModel { public SourcePart[] parts; }
