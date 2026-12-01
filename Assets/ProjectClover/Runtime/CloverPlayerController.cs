@@ -46,7 +46,7 @@ namespace ProjectClover
         {
             touchMove = Vector2.zero; if (Touchscreen.current == null) return;
             var touch = Touchscreen.current.primaryTouch; var phase = touch.phase.ReadValue(); var position = touch.position.ReadValue();
-            if (phase == UnityEngine.InputSystem.TouchPhase.Began && position.x < Screen.width * .68f) { touchId = touch.touchId.ReadValue(); touchOrigin = position; }
+            if (phase == UnityEngine.InputSystem.TouchPhase.Began && position.x < Screen.width * .45f && position.y < Screen.height * .62f) { touchId = touch.touchId.ReadValue(); touchOrigin = position; }
             if (touch.touchId.ReadValue() == touchId && (phase == UnityEngine.InputSystem.TouchPhase.Moved || phase == UnityEngine.InputSystem.TouchPhase.Stationary)) touchMove = Vector2.ClampMagnitude((position - touchOrigin) / 90f, 1);
             if (phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled) touchId = -1;
         }
@@ -60,7 +60,7 @@ namespace ProjectClover
             if (direction.sqrMagnitude > .01f)
             {
                 direction.Normalize(); character.Move(direction * (moveSpeed * deltaTime));
-                var bounded=transform.position;bounded.x=Mathf.Clamp(bounded.x,-11f,11f);bounded.z=Mathf.Clamp(bounded.z,-8f,13f);
+                var bounded=transform.position;bounded.x=Mathf.Clamp(bounded.x,-14f,34f);bounded.z=Mathf.Clamp(bounded.z,-10f,20f);
                 if((bounded-transform.position).sqrMagnitude>.0001f){character.enabled=false;transform.position=bounded;character.enabled=true;}
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(-direction), turnSpeed * deltaTime); SetAnimation("Walk");
                 if (Time.unscaledTime >= nextPositionSave) { nextPositionSave = Time.unscaledTime + 2f; CloverSaveSystem.SavePlayerPosition(transform.position); }
@@ -72,9 +72,9 @@ namespace ProjectClover
         void OnGUI()
         {
             if (touchId < 0) return;
-            var center = new Vector2(touchOrigin.x, Screen.height - touchOrigin.y); var knob = center + new Vector2(touchMove.x, -touchMove.y) * 55f; var prior = GUI.color;
-            GUI.color = new Color(1, 1, 1, .22f); GUI.Box(new Rect(center.x - 48, center.y - 48, 96, 96), "");
-            GUI.color = new Color(1, .82f, .48f, .7f); GUI.Box(new Rect(knob.x - 22, knob.y - 22, 44, 44), ""); GUI.color = prior;
+            var center = new Vector2(touchOrigin.x, Screen.height - touchOrigin.y); var knob = center + new Vector2(touchMove.x, -touchMove.y) * 70f;
+            CloverStorybookUI.Fill(new Rect(center.x - 58, center.y - 58, 116, 116), new Color(1f, .95f, .86f, .35f));
+            CloverStorybookUI.Fill(new Rect(knob.x - 26, knob.y - 26, 52, 52), new Color(.95f, .78f, .48f, .85f));
         }
     }
 }

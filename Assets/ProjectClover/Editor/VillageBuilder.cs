@@ -158,6 +158,18 @@ namespace ProjectClover.Editor
             var hills=new ArtMesh();
             for(int i=0;i<9;i++)hills.Sphere(V(-15+i*4,-.3f,17+Rand(-1,2)),V(3.8f,Rand(1.6f,3),4),Color.Lerp(Grass,LeafGreen,.25f),segments:16,rings:8);
             MeshObject("BackgroundHills",hills);
+            var meadow=new ArtMesh();
+            meadow.Sphere(V(22,-1.05f,8),V(16,1.05f,13),Grass,segments:48,rings:12);
+            meadow.Sphere(V(12,-.75f,3),V(8,.75f,8),Grass,segments:28,rings:10);
+            var meadowGround=MeshObject("MeadowGround",meadow);Collision(meadowGround,V(20,-.15f,7),V(30,.5f,22));
+            for(int i=0;i<16;i++)Place("SteppingStone",V(6.2f+i*1.05f,.1f,-.4f+i*.55f),Rand(0,180),Rand(.85f,1.05f),root);
+            Place("Cottage",V(24,.05f,11),24,parent:root);
+            Place("Bench",V(20.5f,.08f,8.2f),110,parent:root);
+            Place("ProduceCrate",V(26.2f,.08f,9.4f),20,parent:root);Place("Barrel",V(27f,.08f,10.6f),parent:root);
+            foreach(var p in new[]{V(18.5f,0,13.5f),V(28.5f,0,13.2f),V(29.2f,0,6.5f)})Place("Fence",p,parent:root);
+            foreach(var p in new[]{V(16,0,12),V(29,0,12),V(27,0,3),V(15,0,-1)})Place(p.x>24?"TreeBlossom":"TreeGreen",p,Rand(0,360),Rand(.95f,1.25f),root);
+            foreach(var center in new[]{V(21,0,6.2f),V(25.5f,0,8.4f)})
+            for(int i=0;i<4;i++)Place(i%2==0?"FlowersWhite":"FlowersLavender",center+V(i*.42f,.08f,Mathf.Sin(i)*.3f),Rand(0,360),.85f,root);
             for(int i=0;i<95;i++)
             {
                 float x=Rand(-10,10),z=Rand(-7,12);float pathX=-1.3f+Mathf.Sin(z*.32f)*.7f;

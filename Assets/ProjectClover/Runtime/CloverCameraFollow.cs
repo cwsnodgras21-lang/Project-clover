@@ -4,8 +4,8 @@ namespace ProjectClover
     public sealed class CloverCameraFollow : MonoBehaviour
     {
         public Transform target;
-        [SerializeField] Vector3 gameplayOffset = new(7.2f,6.4f,-9.2f);
-        [SerializeField] float gameplaySize = 5.8f;
+        [SerializeField] Vector3 gameplayOffset = new(4.4f,5.2f,-5.6f);
+        [SerializeField] float gameplaySize = 3.7f;
         Vector3 offset, velocity;
         void Start()
         {
