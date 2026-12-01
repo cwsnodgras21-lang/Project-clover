@@ -98,6 +98,17 @@ namespace ProjectClover.Editor
             Model("FlowersWhite",m=>FlowerPatch(m,White));Model("FlowersRose",m=>FlowerPatch(m,Pink));Model("FlowersLavender",m=>FlowerPatch(m,ArtMesh.Hex("BA9AD2")));
             Model("RockMoss",m=>Rock(m,3));Model("GrassClump",GrassClump);Model("Lily",Lily);
             Model("SteppingStone",m=>m.Sphere(V(0,.04f,0),V(.49f,.1f,.36f),Color.Lerp(Stone,Cream,.55f),Quaternion.Euler(0,17,0),12,6));
+            Model("CloverPickup",m=>
+            {
+                m.Tube(new[]{V(0,.05f,0),V(0,.42f,0)},.025f,LeafGreen,7);
+                foreach(var p in new[]{V(-.13f,.44f,0),V(.13f,.44f,0),V(0,.44f,-.13f),V(0,.44f,.13f)})
+                    m.Sphere(p,V(.15f,.07f,.15f),LeafGreen,segments:10,rings:5);
+                m.Sphere(V(0,.45f,0),V(.07f,.07f,.07f),Gold,segments:8,rings:4);
+            },false);
+            var pickupPath=$"{Root}/Prefabs/CloverPickup.prefab";var pickupPrefab=PrefabUtility.LoadPrefabContents(pickupPath);
+            var pickupTrigger=pickupPrefab.AddComponent<SphereCollider>();pickupTrigger.center=V(0,.42f,0);pickupTrigger.radius=.46f;pickupTrigger.isTrigger=true;pickupPrefab.AddComponent<CloverCollectible>();
+            PrefabUtility.SaveAsPrefabAsset(pickupPrefab,pickupPath);PrefabUtility.UnloadPrefabContents(pickupPrefab);assets["CloverPickup"]=AssetDatabase.LoadAssetAtPath<GameObject>(pickupPath);
+            Model("ShopkeeperCat",CatShopkeeper);Model("DaisyPin",m=>Flower(m,Vector3.zero,1,White),false);
             Model("RabbitBody",RabbitBody,false);Model("RabbitHead",RabbitHead,false);Model("RabbitEar",RabbitEar,false);Model("RabbitArm",RabbitArm,false);Model("StrawHat",Hat,false);Model("Backpack",Backpack,false);
             Building(false);Building(true);Rabbit();ExportRabbitSource();
             var rigged=AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Prefabs/RabbitRigged.prefab");if(rigged)assets["Rabbit"]=rigged;
@@ -117,7 +128,16 @@ namespace ProjectClover.Editor
             float Rand(float a,float b)=>Mathf.Lerp(a,b,(float)random.NextDouble());
             var root=new GameObject("Village • reusable prefab instances").transform;
             Place("Cottage",V(-5,.05f,3),8,parent:root);Place("Shop",V(.1f,.05f,9),-8,parent:root);
-            Place("Rabbit",V(-1,.08f,-3.5f),-12,1,parent:root);
+            var player=Place("Rabbit",V(-1,.08f,-3.5f),-12,1,parent:root);
+            var capsule=player.GetComponent<CapsuleCollider>();if(capsule)capsule.enabled=false;
+            if(!player.TryGetComponent<CharacterController>(out var character)){character=player.AddComponent<CharacterController>();character.center=V(0,1.1f,0);character.height=2.2f;character.radius=.4f;character.stepOffset=.22f;}
+            if(!player.TryGetComponent<CloverPlayerController>(out _))player.AddComponent<CloverPlayerController>();
+            int pickupIndex=0;foreach(var position in new[]{V(-2,.1f,-.4f),V(-6.4f,.1f,1.1f),V(3.2f,.1f,5.2f),V(7.7f,.1f,5.6f),V(2.3f,.1f,-1.3f)})
+            {var pickup=Place("CloverPickup",position,scale:1.25f,parent:root);pickup.GetComponent<CloverCollectible>().collectibleId=$"village-clover-{++pickupIndex}";}
+            var reward=Place("DaisyPin",V(0,2.37f,-.47f),scale:.7f,parent:player.transform);reward.name="Daisy Pin Reward";reward.SetActive(false);
+            var shopkeeper=Place("ShopkeeperCat",V(.8f,.08f,6.15f),parent:root);shopkeeper.name="Saffron • Bluebell shopkeeper";
+            var npcCollider=shopkeeper.AddComponent<CapsuleCollider>();npcCollider.center=V(0,1,0);npcCollider.height=2;npcCollider.radius=.45f;
+            shopkeeper.AddComponent<CloverShopkeeper>().rewardVisual=reward;
             var pond=new ArtMesh();pond.Sphere(V(5,.06f,2),V(3.5f,.065f,4.4f),ArtMesh.Hex("69BCC6"),segments:64,rings:6);MeshObject("PondSurface",pond);
             var water=new ArtMesh();
             for(int i=0;i<45;i++){float x=Rand(-3,3),z=Rand(-4,4);if(x*x/9+z*z/16>1)continue;water.Sphere(V(5+x,.13f,2+z),V(Rand(.06f,.19f),.008f,.018f),ArtMesh.Hex("BAE2DA"),segments:8,rings:4);}
@@ -153,7 +173,9 @@ namespace ProjectClover.Editor
             RenderSettings.sun=sun;RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=ArtMesh.Hex("CDE3EA");RenderSettings.ambientEquatorColor=ArtMesh.Hex("D9D5C0");RenderSettings.ambientGroundColor=ArtMesh.Hex("A5A581");
             RenderSettings.fog=true;RenderSettings.fogColor=ArtMesh.Hex("CAE4DC");RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogStartDistance=40;RenderSettings.fogEndDistance=85;
             var cam=new GameObject("Village Camera").AddComponent<Camera>();cam.tag="MainCamera";cam.transform.position=V(10,8,-17);cam.transform.LookAt(V(0,1.7f,3));cam.orthographic=true;cam.orthographicSize=9.4f;cam.nearClipPlane=.1f;cam.farClipPlane=100;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=ArtMesh.Hex("CEE7E3");cam.allowHDR=false;cam.allowMSAA=true;cam.AdditionalCameraData().renderPostProcessing=false;
+            cam.gameObject.AddComponent<CloverCameraFollow>().target=player.transform;
             cam.gameObject.AddComponent<AudioListener>();
+            new GameObject("Clover Village HUD").AddComponent<CloverVillageHUD>();
             QualitySettings.SetQualityLevel(0,true);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),ScenePath);
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
@@ -201,8 +223,10 @@ namespace ProjectClover.Editor
             var clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")).ToArray();
             foreach(var clip in clips){var state=machine.AddState(clip.name);state.motion=clip;if(clip.name=="Idle")machine.defaultState=state;}
             EditorUtility.SetDirty(machine);EditorUtility.SetDirty(controller);AssetDatabase.SaveAssets();
-            var animator=go.GetComponent<Animator>();if(!animator)animator=go.AddComponent<Animator>();animator.runtimeAnimatorController=controller;animator.applyRootMotion=false;
-            var collider=go.AddComponent<CapsuleCollider>();collider.center=V(0,1.1f,0);collider.height=2.2f;collider.radius=.4f;
+            var animator=go.GetComponent<Animator>();if(!animator)animator=go.AddComponent<Animator>();animator.runtimeAnimatorController=controller;animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+            var collider=go.AddComponent<CapsuleCollider>();collider.center=V(0,1.1f,0);collider.height=2.2f;collider.radius=.4f;collider.enabled=false;
+            var character=go.AddComponent<CharacterController>();character.center=V(0,1.1f,0);character.height=2.2f;character.radius=.4f;character.stepOffset=.22f;
+            go.AddComponent<CloverPlayerController>();
             PrefabUtility.SaveAsPrefabAsset(go,$"{Root}/Prefabs/RabbitRigged.prefab");UnityEngine.Object.DestroyImmediate(go);
             EditorSceneManager.OpenScene(ScenePath);
             var old=UnityEngine.Object.FindObjectsByType<CapsuleCollider>(FindObjectsSortMode.None).Select(c=>c.gameObject).FirstOrDefault(g=>PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(g).Contains("Rabbit"));if(!old)throw new InvalidOperationException("Rabbit instance missing in village scene.");
@@ -211,6 +235,19 @@ namespace ProjectClover.Editor
             var replacement=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Prefabs/RabbitRigged.prefab"));replacement.transform.SetParent(parent);replacement.transform.SetPositionAndRotation(position,rotation);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());AssetDatabase.SaveAssets();
             Debug.Log("CLOVER_RABBIT_INTEGRATED: "+string.Join(", ",clips.Select(c=>c.name)));
+        }
+        public static void LogRabbitAnimationBindings()
+        {
+            string path=$"{Root}/Models/CloverRabbit.fbx";
+            foreach(var clip in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")))
+            {
+                var bindings=AnimationUtility.GetCurveBindings(clip);
+                Debug.Log($"CLOVER_CLIP {clip.name} {clip.length:F3}s bindings={bindings.Length}: "+string.Join(" | ",bindings.Take(12).Select(b=>$"{b.path}:{b.propertyName}")));
+                if(clip.name=="Walk")foreach(var binding in bindings.Where(b=>b.path.EndsWith("Foot.L")&&b.propertyName.Contains("Rotation")))
+                {
+                    var curve=AnimationUtility.GetEditorCurve(clip,binding);Debug.Log($"CLOVER_WALK_CURVE {binding.path}:{binding.propertyName} keys={curve.length} range={curve.keys.Min(k=>k.value):F4}..{curve.keys.Max(k=>k.value):F4}");
+                }
+            }
         }
         [Serializable] public class SourcePart { public string name; public Vector3[] vertices; public Vector3[] normals; public Color[] colors; public int[] triangles; }
         [Serializable] public class SourceModel { public SourcePart[] parts; }

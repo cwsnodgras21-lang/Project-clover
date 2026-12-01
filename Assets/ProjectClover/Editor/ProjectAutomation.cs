@@ -60,5 +60,26 @@ namespace ProjectClover.Editor
                 throw new InvalidOperationException($"iOS export failed: {report.summary.result}, {report.summary.totalErrors} errors.");
             Debug.Log("CLOVER_IOS_EXPORT_OK");
         }
+
+        public static void BuildWeb()
+        {
+            ValidateCompilation();
+            var output = Path.GetFullPath("Builds/Web");
+            if (Directory.Exists(output))
+                throw new InvalidOperationException("Move Builds/Web before starting a fresh build.");
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = output,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new InvalidOperationException($"Web build failed: {report.summary.result}, {report.summary.totalErrors} errors.");
+            File.Copy("deploy/web/vercel.json", Path.Combine(output, "vercel.json"), true);
+            Debug.Log("CLOVER_WEB_BUILD_OK");
+        }
     }
 }

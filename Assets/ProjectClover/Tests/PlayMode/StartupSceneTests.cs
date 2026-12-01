@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -35,6 +36,27 @@ namespace ProjectClover.Tests
             var skins=animator.GetComponentsInChildren<SkinnedMeshRenderer>();
             var bounds=skins[0].bounds;foreach(var skin in skins)bounds.Encapsulate(skin.bounds);
             Assert.That(bounds.size.y,Is.InRange(1.8f,3.5f),"FBX import must preserve the authored meter scale.");
+        }
+        [UnityTest]
+        public IEnumerator VillageLoopHasMovementAndFiveCollectibles()
+        {
+            var savePath=Path.Combine(Application.temporaryCachePath,"project-clover-playmode-save.json");
+            ProjectClover.CloverSaveSystem.UseStoragePath(savePath,true);
+            yield return SceneManager.LoadSceneAsync("Assets/Scenes/CloverVillage.unity",LoadSceneMode.Single);
+            yield return null;
+            var player=Object.FindFirstObjectByType<ProjectClover.CloverPlayerController>();
+            Assert.That(player,Is.Not.Null);
+            Assert.That(Object.FindObjectsByType<ProjectClover.CloverCollectible>(FindObjectsSortMode.None).Length,Is.EqualTo(5));
+            var hud=Object.FindFirstObjectByType<ProjectClover.CloverVillageHUD>();var shopkeeper=Object.FindFirstObjectByType<ProjectClover.CloverShopkeeper>();
+            Assert.That(hud,Is.Not.Null);Assert.That(shopkeeper,Is.Not.Null);
+            shopkeeper.Interact();Assert.That(hud.QuestAccepted,Is.True);
+            for(int i=0;i<5;i++){ProjectClover.CloverSaveSystem.MarkCollected($"village-clover-{i+1}");hud.RegisterCollection();}
+            shopkeeper.Interact();Assert.That(hud.RewardClaimed,Is.True);Assert.That(shopkeeper.rewardVisual.activeSelf,Is.True);
+            ProjectClover.CloverSaveSystem.SavePlayerPosition(player.transform.position);ProjectClover.CloverSaveSystem.Reload();
+            Assert.That(ProjectClover.CloverSaveSystem.Current.rewardClaimed,Is.True);Assert.That(ProjectClover.CloverSaveSystem.Current.collectedClovers.Count,Is.EqualTo(5));
+            var start=player.transform.position;
+            player.Move(Vector2.right,.25f);
+            Assert.That(Vector3.Distance(start,player.transform.position),Is.GreaterThan(.5f));
         }
     }
 }

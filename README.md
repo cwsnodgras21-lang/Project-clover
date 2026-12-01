@@ -2,14 +2,14 @@
 
 A 3D cozy adventure and life simulation game targeting iPhone first.
 
-For the next visual milestone, read the [Cursor handoff](docs/CURSOR_HANDOFF.md) and inspect the six [concept-art references](docs/design/concept-art/).
+The first village art milestone is implemented. Read the [art pipeline and status](docs/design/ART_PIPELINE.md), the [Cursor handoff](docs/CURSOR_HANDOFF.md), and inspect the six [concept-art references](docs/design/concept-art/).
 
 ## Development baseline
 
 - Unity **6000.3.29f1** (exact version in `ProjectSettings/ProjectVersion.txt`).
 - Universal 3D template, URP 17.3.0, Input System, Unity Test Framework 1.6.0.
 - The template provides mobile and desktop rendering profiles; iPhone defaults to the mobile quality profile.
-- The initial scene is `Assets/Scenes/SampleScene.unity`. This is a technical starting scene, with no gameplay implemented yet.
+- The startup scene is `Assets/Scenes/CloverVillage.unity`, containing the first reusable storybook asset set and village composition. Gameplay systems are not implemented yet.
 - iPhone-only device target and IL2CPP scripting backend.
 - Provisional bundle identifier: `com.cwsnodgras21.projectclover`. Confirm ownership and signing before distribution.
 
@@ -33,7 +33,17 @@ The script locates the pinned editor in the standard Unity Hub installation dire
 
 Logs and NUnit XML reports are written to `Artifacts/`. A nonzero editor exit code, timeout, missing completion marker, missing XML, failed suite, or suite with no passing tests fails the command. PlayMode retains a graphics device so future rendering tests can run. EditMode tests validate project setup; PlayMode loads the startup scene and checks its active main camera. These are infrastructure smoke tests, not gameplay or device-performance coverage.
 
+To regenerate the village assets, Blender rabbit, previews, and verification results in one pass, close the project in Unity and run `pwsh -File ./scripts/Build-Village.ps1`.
+
+## Playable village loop
+
+Open `Assets/Scenes/CloverVillage.unity` and press Play. Move with WASD, arrow keys, a gamepad left stick, or a drag on the left side of a touch screen. Talk to Saffron outside the Bluebell shop with E, the gamepad south button, or the mobile Talk button. Saffron asks for the five floating clovers and awards a visible Daisy Pin when the errand is complete. Quest acceptance, individual collected clovers, the reward, and player position save automatically to `clover-save-v1.json` under Unity's persistent data directory. Dialogue branching and inventory are still future work.
+
 Unity must have a usable license for the account running the process. First import needs package-registry access and writable project/cache directories. Do not run multiple Unity processes against the same checkout. The installed standalone .NET SDK is not a substitute for Unity compilation.
+
+## Browser
+
+The playable page is a local Unity Web build deployed with the Vercel CLI, the same way as [factory-reset](https://github.com/cwsnodgras21-lang/factory-reset). Follow [deploy/web/README.md](deploy/web/README.md). No GitHub Actions secrets are used. Install Web Build Support for 6000.3.29f1 before the first build.
 
 ## iPhone build path
 

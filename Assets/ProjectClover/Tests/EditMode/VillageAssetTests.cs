@@ -31,7 +31,7 @@ namespace ProjectClover.Tests
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Root+"Prefabs/RabbitRigged.prefab");
             Assert.That(prefab,Is.Not.Null);
             var skins=prefab.GetComponentsInChildren<SkinnedMeshRenderer>();
-            Assert.That(skins.Length,Is.InRange(1,3));
+            Assert.That(skins.Length,Is.InRange(1,8));
             Assert.That(skins.Sum(s=>s.sharedMesh.triangles.Length/3),Is.LessThanOrEqualTo(15000));
             Assert.That(skins.Any(s=>s.sharedMesh.blendShapeCount>=6),Is.True);
             Assert.That(skins.All(s=>s.bones.Length>0),Is.True);

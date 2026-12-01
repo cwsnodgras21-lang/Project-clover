@@ -23,6 +23,7 @@ Artifacts/
 .DS_Store
 Thumbs.db
 sysinfo.txt
+*.log
 crashlytics-build.properties
 .env
 .env.*

@@ -48,7 +48,19 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6392923737610122099, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
+    - target: {fileID: -5891967724796941509, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
     - target: {fileID: -4044878351151139781, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
+    - target: {fileID: -3604184782135272226, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
@@ -60,7 +72,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: RabbitRigged
       objectReference: {fileID: 0}
-    - target: {fileID: 2434478538580968680, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+    - target: {fileID: 2030004740469765298, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
+    - target: {fileID: 4418490322996148629, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
@@ -68,6 +84,14 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: ba5674c2ba54c7347b712dafc05aad14, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8513728576151110675, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 06f38a7990421ad41a0c5adbe2c07c98, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -75,6 +99,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9182590702672489586}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8359926970153671293}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7140939148332622212}
   m_SourcePrefab: {fileID: 100100000, guid: 0472c787cf5658149a23a0c12f2732af, type: 3}
 --- !u!1 &6754720773179407535 stripped
 GameObject:
@@ -98,9 +128,48 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_Radius: 0.4
   m_Height: 2.2
   m_Direction: 1
   m_Center: {x: 0, y: 1.1, z: 0}
+--- !u!143 &8359926970153671293
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6754720773179407535}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2.2
+  m_Radius: 0.4
+  m_SlopeLimit: 45
+  m_StepOffset: 0.22
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1.1, z: 0}
+--- !u!114 &7140939148332622212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6754720773179407535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b0e8c1d36900a949b8fcbd1d6f3a450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectClover.Runtime::ProjectClover.CloverPlayerController
+  moveSpeed: 3.4
+  turnSpeed: 12
