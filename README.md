@@ -37,6 +37,12 @@ To regenerate the village assets, Blender rabbit, previews, and verification res
 
 Unity must have a usable license for the account running the process. First import needs package-registry access and writable project/cache directories. Do not run multiple Unity processes against the same checkout. The installed standalone .NET SDK is not a substitute for Unity compilation.
 
+## Browser
+
+A merge does not publish this repository. Vercel cannot compile Unity, so the [web workflow](.github/workflows/web.yml) builds the Web player on GitHub and deploys that folder. A pull request gets a preview URL on the PR. A merge to `main` updates the production site. The repository `vercel.json` turns off Vercel's own Git deployments so a source push cannot replace the game with a 404.
+
+The workflow runs after these Actions secrets exist: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. See [deploy/web/README.md](deploy/web/README.md).
+
 ## iPhone build path
 
 Install iOS Build Support for the exact pinned editor. It is already present on the initial Windows development machine.
