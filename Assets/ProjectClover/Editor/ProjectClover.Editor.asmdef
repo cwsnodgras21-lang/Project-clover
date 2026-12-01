@@ -1,5 +1,6 @@
 {
   "name": "ProjectClover.Editor",
   "rootNamespace": "ProjectClover.Editor",
+  "references": ["Unity.RenderPipelines.Universal.Runtime"],
   "includePlatforms": ["Editor"]
 }
