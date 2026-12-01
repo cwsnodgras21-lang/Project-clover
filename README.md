@@ -2,6 +2,8 @@
 
 A 3D cozy adventure and life simulation game targeting iPhone first.
 
+For the next visual milestone, read the [Cursor handoff](docs/CURSOR_HANDOFF.md) and inspect the six [concept-art references](docs/design/concept-art/).
+
 ## Development baseline
 
 - Unity **6000.3.29f1** (exact version in `ProjectSettings/ProjectVersion.txt`).
