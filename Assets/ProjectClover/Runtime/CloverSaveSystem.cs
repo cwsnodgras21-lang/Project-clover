@@ -71,5 +71,11 @@ namespace ProjectClover
             if (deleteExisting && File.Exists(SavePath)) File.Delete(SavePath);
         }
         public static void Reload() { current = null; }
+        public static void DeleteSave()
+        {
+            try { if (File.Exists(SavePath)) File.Delete(SavePath); }
+            catch (Exception exception) { Debug.LogWarning($"Could not delete Clover save: {exception.Message}"); }
+            current = new SaveData();
+        }
     }
 }

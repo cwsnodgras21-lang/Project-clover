@@ -60,6 +60,8 @@ namespace ProjectClover
             if (direction.sqrMagnitude > .01f)
             {
                 direction.Normalize(); character.Move(direction * (moveSpeed * deltaTime));
+                var bounded=transform.position;bounded.x=Mathf.Clamp(bounded.x,-11f,11f);bounded.z=Mathf.Clamp(bounded.z,-8f,13f);
+                if((bounded-transform.position).sqrMagnitude>.0001f){character.enabled=false;transform.position=bounded;character.enabled=true;}
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(-direction), turnSpeed * deltaTime); SetAnimation("Walk");
                 if (Time.unscaledTime >= nextPositionSave) { nextPositionSave = Time.unscaledTime + 2f; CloverSaveSystem.SavePlayerPosition(transform.position); }
             }

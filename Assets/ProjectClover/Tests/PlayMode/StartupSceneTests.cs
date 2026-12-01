@@ -49,6 +49,7 @@ namespace ProjectClover.Tests
             Assert.That(Object.FindObjectsByType<ProjectClover.CloverCollectible>(FindObjectsSortMode.None).Length,Is.EqualTo(5));
             var hud=Object.FindFirstObjectByType<ProjectClover.CloverVillageHUD>();var shopkeeper=Object.FindFirstObjectByType<ProjectClover.CloverShopkeeper>();
             Assert.That(hud,Is.Not.Null);Assert.That(shopkeeper,Is.Not.Null);
+            var pause=Object.FindFirstObjectByType<ProjectClover.CloverPauseMenu>();Assert.That(pause,Is.Not.Null);pause.SetPaused(true);Assert.That(Time.timeScale,Is.Zero);pause.SetPaused(false);Assert.That(Time.timeScale,Is.EqualTo(1));
             shopkeeper.Interact();Assert.That(hud.QuestAccepted,Is.True);
             for(int i=0;i<5;i++){ProjectClover.CloverSaveSystem.MarkCollected($"village-clover-{i+1}");hud.RegisterCollection();}
             shopkeeper.Interact();Assert.That(hud.RewardClaimed,Is.True);Assert.That(shopkeeper.rewardVisual.activeSelf,Is.True);
@@ -57,6 +58,8 @@ namespace ProjectClover.Tests
             var start=player.transform.position;
             player.Move(Vector2.right,.25f);
             Assert.That(Vector3.Distance(start,player.transform.position),Is.GreaterThan(.5f));
+            player.Move(Vector2.right,100f);Assert.That(player.transform.position.x,Is.InRange(-11f,11f));Assert.That(player.transform.position.z,Is.InRange(-8f,13f));
+            Assert.That(Camera.main.orthographicSize,Is.EqualTo(5.8f).Within(.01f));
         }
     }
 }

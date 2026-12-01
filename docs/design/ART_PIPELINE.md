@@ -24,4 +24,4 @@ Repeated vegetation and props have near/far LOD meshes and automated triangle-bu
 
 ## Recommended next milestone
 
-Approve or revise this composition, movement feel, and quest presentation first. Then refine the rabbit expressions and animation timing, improve tree silhouettes and terrain transitions, and add a small pause/settings screen with an explicit new-game action. Keep the scope to this village corner until it is pleasant to control and stable on a real device.
+Approve or revise this composition, movement feel, and quest presentation first. Then refine the rabbit expressions and animation timing, improve tree silhouettes and terrain transitions, and profile the playable loop in the browser and on a physical iPhone. Keep the scope to this village corner until it is pleasant to control and stable on a real device.
