@@ -13187,35 +13187,13 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6266273368870168085, guid: 378060a3bd90e944a819b31e850d8845, type: 3}
       insertIndex: -1
       addedObject: {fileID: 988383840}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6754720773179407535, guid: 378060a3bd90e944a819b31e850d8845, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1404370559}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 378060a3bd90e944a819b31e850d8845, type: 3}
 --- !u!4 &1404370557 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6266273368870168085, guid: 378060a3bd90e944a819b31e850d8845, type: 3}
   m_PrefabInstance: {fileID: 1404370556}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1404370558 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6754720773179407535, guid: 378060a3bd90e944a819b31e850d8845, type: 3}
-  m_PrefabInstance: {fileID: 1404370556}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1404370559
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1404370558}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1dea595ec6436a4b808453a2cddf437, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ProjectClover.Runtime::ProjectClover.CloverPlayerController
-  moveSpeed: 3.4
-  turnSpeed: 12
 --- !u!1001 &1443585590
 PrefabInstance:
   m_ObjectHideFlags: 0

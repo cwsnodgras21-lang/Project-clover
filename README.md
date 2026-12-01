@@ -6,7 +6,7 @@ The first village art milestone is implemented. Read the [art pipeline and statu
 
 ## Development baseline
 
-- Unity **6000.3.29f1** (exact version in `ProjectSettings/ProjectVersion.txt`).
+- Unity **6000.6.11f1** (exact version in `ProjectSettings/ProjectVersion.txt`).
 - Universal 3D template, URP 17.3.0, Input System, Unity Test Framework 1.6.0.
 - The template provides mobile and desktop rendering profiles; iPhone defaults to the mobile quality profile.
 - The startup scene is `Assets/Scenes/CloverVillage.unity`, containing the first reusable storybook asset set and village composition. Gameplay systems are not implemented yet.
@@ -45,7 +45,7 @@ Unity must have a usable license for the account running the process. First impo
 
 ## Browser
 
-The playable page is a local Unity Web build deployed with the Vercel CLI, the same way as [factory-reset](https://github.com/cwsnodgras21-lang/factory-reset). Follow [deploy/web/README.md](deploy/web/README.md). No GitHub Actions secrets are used. Install Web Build Support for 6000.3.29f1 before the first build.
+The playable page is a local Unity Web build deployed with the Vercel CLI, the same way as [factory-reset](https://github.com/cwsnodgras21-lang/factory-reset). Follow [deploy/web/README.md](deploy/web/README.md). No GitHub Actions secrets are used. Install Web Build Support for 6000.6.11f1 before the first build.
 
 ## iPhone build path
 

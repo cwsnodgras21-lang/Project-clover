@@ -168,7 +168,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 6754720773179407535}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b0e8c1d36900a949b8fcbd1d6f3a450, type: 3}
+  m_Script: {fileID: 11500000, guid: d1dea595ec6436a4b808453a2cddf437, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectClover.Runtime::ProjectClover.CloverPlayerController
   moveSpeed: 3.4
