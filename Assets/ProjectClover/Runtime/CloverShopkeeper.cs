@@ -14,7 +14,7 @@ namespace ProjectClover
         {
             player = FindFirstObjectByType<CloverPlayerController>();
             hud = FindFirstObjectByType<CloverVillageHUD>();
-            if (rewardVisual) rewardVisual.SetActive(false);
+            if (rewardVisual) rewardVisual.SetActive(hud && hud.RewardClaimed);
         }
 
         void Update()

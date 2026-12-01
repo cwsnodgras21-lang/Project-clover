@@ -132,8 +132,8 @@ namespace ProjectClover.Editor
             var capsule=player.GetComponent<CapsuleCollider>();if(capsule)capsule.enabled=false;
             if(!player.TryGetComponent<CharacterController>(out var character)){character=player.AddComponent<CharacterController>();character.center=V(0,1.1f,0);character.height=2.2f;character.radius=.4f;character.stepOffset=.22f;}
             if(!player.TryGetComponent<CloverPlayerController>(out _))player.AddComponent<CloverPlayerController>();
-            foreach(var position in new[]{V(-2,.1f,-.4f),V(-6.4f,.1f,1.1f),V(3.2f,.1f,5.2f),V(7.7f,.1f,5.6f),V(2.3f,.1f,-1.3f)})
-                Place("CloverPickup",position,scale:1.25f,parent:root);
+            int pickupIndex=0;foreach(var position in new[]{V(-2,.1f,-.4f),V(-6.4f,.1f,1.1f),V(3.2f,.1f,5.2f),V(7.7f,.1f,5.6f),V(2.3f,.1f,-1.3f)})
+            {var pickup=Place("CloverPickup",position,scale:1.25f,parent:root);pickup.GetComponent<CloverCollectible>().collectibleId=$"village-clover-{++pickupIndex}";}
             var reward=Place("DaisyPin",V(0,2.37f,-.47f),scale:.7f,parent:player.transform);reward.name="Daisy Pin Reward";reward.SetActive(false);
             var shopkeeper=Place("ShopkeeperCat",V(.8f,.08f,6.15f),parent:root);shopkeeper.name="Saffron • Bluebell shopkeeper";
             var npcCollider=shopkeeper.AddComponent<CapsuleCollider>();npcCollider.center=V(0,1,0);npcCollider.height=2;npcCollider.radius=.45f;

@@ -14,10 +14,18 @@ namespace ProjectClover
         Vector2 touchOrigin;
         int touchId = -1;
         Vector2 touchMove;
+        float nextPositionSave;
         public Vector2 LastMoveInput { get; private set; }
 
         void Awake() { character = GetComponent<CharacterController>(); animator = GetComponent<Animator>(); view = Camera.main; }
+        void Start()
+        {
+            if (!CloverSaveSystem.Current.hasPlayerPosition) return;
+            character.enabled = false; transform.position = CloverSaveSystem.SavedPlayerPosition; character.enabled = true;
+        }
         void Update() { Move(ReadInput(), Time.deltaTime); }
+        void OnApplicationPause(bool paused) { if (paused) CloverSaveSystem.SavePlayerPosition(transform.position); }
+        void OnApplicationQuit() { CloverSaveSystem.SavePlayerPosition(transform.position); }
 
         Vector2 ReadInput()
         {
@@ -53,6 +61,7 @@ namespace ProjectClover
             {
                 direction.Normalize(); character.Move(direction * (moveSpeed * deltaTime));
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(-direction), turnSpeed * deltaTime); SetAnimation("Walk");
+                if (Time.unscaledTime >= nextPositionSave) { nextPositionSave = Time.unscaledTime + 2f; CloverSaveSystem.SavePlayerPosition(transform.position); }
             }
             else SetAnimation("Idle");
         }

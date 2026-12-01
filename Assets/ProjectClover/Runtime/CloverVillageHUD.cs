@@ -10,12 +10,16 @@ namespace ProjectClover
         public int CollectedCount { get; private set; }
         public bool QuestAccepted { get; private set; }
         public bool RewardClaimed { get; private set; }
+        void Awake()
+        {
+            var save=CloverSaveSystem.Current;QuestAccepted=save.questAccepted;RewardClaimed=save.rewardClaimed;CollectedCount=Mathf.Min(totalClovers,save.collectedClovers.Count);
+        }
         void OnEnable() { CloverCollectible.Collected += Collect; }
         void OnDisable() { CloverCollectible.Collected -= Collect; }
         void Collect() { RegisterCollection(); }
         public void RegisterCollection() { CollectedCount = Mathf.Min(totalClovers, CollectedCount + 1); if (CollectedCount == totalClovers) ShowMessage("All five clovers found — return to Saffron!"); }
-        public void BeginQuest(string text) { QuestAccepted = true; ShowMessage(text); }
-        public void ClaimReward(string text) { RewardClaimed = true; ShowMessage(text); }
+        public void BeginQuest(string text) { QuestAccepted = true; CloverSaveSystem.Current.questAccepted=true;CloverSaveSystem.Save();ShowMessage(text); }
+        public void ClaimReward(string text) { RewardClaimed = true; CloverSaveSystem.Current.rewardClaimed=true;CloverSaveSystem.Save();ShowMessage(text); }
         public void ShowMessage(string text) { message = text; messageUntil = Time.time + 6f; }
         void OnGUI()
         {
