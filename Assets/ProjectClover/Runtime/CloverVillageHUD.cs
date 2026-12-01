@@ -4,15 +4,29 @@ namespace ProjectClover
     public sealed class CloverVillageHUD : MonoBehaviour
     {
         [SerializeField] int totalClovers = 5;
+        string message;
+        float messageUntil;
+        public int TotalClovers => totalClovers;
         public int CollectedCount { get; private set; }
+        public bool QuestAccepted { get; private set; }
+        public bool RewardClaimed { get; private set; }
         void OnEnable() { CloverCollectible.Collected += Collect; }
         void OnDisable() { CloverCollectible.Collected -= Collect; }
-        void Collect() { CollectedCount++; }
+        void Collect() { RegisterCollection(); }
+        public void RegisterCollection() { CollectedCount = Mathf.Min(totalClovers, CollectedCount + 1); if (CollectedCount == totalClovers) ShowMessage("All five clovers found — return to Saffron!"); }
+        public void BeginQuest(string text) { QuestAccepted = true; ShowMessage(text); }
+        public void ClaimReward(string text) { RewardClaimed = true; ShowMessage(text); }
+        public void ShowMessage(string text) { message = text; messageUntil = Time.time + 6f; }
         void OnGUI()
         {
             var scale = Mathf.Max(1f, Screen.height / 900f); var style = new GUIStyle(GUI.skin.box) { fontSize = Mathf.RoundToInt(22 * scale), alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold };
-            style.normal.textColor = new Color(.26f, .18f, .12f); GUI.Box(new Rect(18 * scale, 18 * scale, 245 * scale, 54 * scale), $"  ☘  {CollectedCount} / {totalClovers}", style);
-            if (CollectedCount >= totalClovers) { style.alignment = TextAnchor.MiddleCenter; GUI.Box(new Rect(Screen.width / 2f - 180 * scale, 30 * scale, 360 * scale, 64 * scale), "Village clovers found!", style); }
+            style.normal.textColor = new Color(.26f, .18f, .12f);
+            if (QuestAccepted) GUI.Box(new Rect(18 * scale, 18 * scale, 285 * scale, 54 * scale), RewardClaimed ? "  Daisy Pin earned!" : $"  Clover Errand  {CollectedCount} / {totalClovers}", style);
+            if (!string.IsNullOrEmpty(message) && Time.time < messageUntil)
+            {
+                style.alignment = TextAnchor.MiddleCenter; style.wordWrap = true; style.fontSize = Mathf.RoundToInt(19 * scale);
+                GUI.Box(new Rect(Screen.width / 2f - 300 * scale, 28 * scale, 600 * scale, 82 * scale), message, style);
+            }
         }
     }
 }

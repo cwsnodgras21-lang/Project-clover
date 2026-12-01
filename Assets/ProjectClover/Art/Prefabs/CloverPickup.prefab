@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9204477834947983984}
-  - component: {fileID: 7650937251444201148}
-  - component: {fileID: 3819343740453576341}
+  - component: {fileID: 1630936402613501182}
+  - component: {fileID: 1467151849941244505}
   m_Layer: 0
   m_Name: CloverPickup
   m_TagString: Untagged
@@ -34,7 +34,7 @@ Transform:
   - {fileID: 8089156658869490973}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!135 &7650937251444201148
+--- !u!135 &1630936402613501182
 SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -55,7 +55,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.46
   m_Center: {x: 0, y: 0.42, z: 0}
---- !u!114 &3819343740453576341
+--- !u!114 &1467151849941244505
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -195,5 +195,25 @@ namespace ProjectClover.Editor
         {m.Sphere(V(0,-.3f,0),V(.22f,.49f,.15f),ArtMesh.Hex("FFF1D9"),R(0,0,-8),18,12);m.Sphere(V(0,-.35f,-.123f),V(.115f,.28f,.03f),ArtMesh.Hex("EAC8B1"),R(0,0,-8),14,8);}
         public static void RabbitArm(ArtMesh m)
         {m.Sphere(V(0,-.13f,0),V(.16f,.23f,.17f),Pink,segments:14,rings:8);m.Sphere(V(0,-.35f,-.02f),V(.145f,.16f,.15f),ArtMesh.Hex("FFF1D9"),segments:14,rings:9);}
+        public static void CatShopkeeper(ArtMesh m)
+        {
+            var fur=ArtMesh.Hex("D99655");
+            m.Sphere(V(0,.78f,0),V(.42f,.55f,.34f),fur,segments:20,rings:12);
+            m.Sphere(V(0,1.48f,-.02f),V(.52f,.48f,.43f),fur,segments:24,rings:15);
+            m.Lathe(V(-.27f,1.78f,0),new[]{new Vector2(.22f,0),new Vector2(.14f,.22f),new Vector2(0,.43f)},fur,12,R(0,0,12));
+            m.Lathe(V(.27f,1.78f,0),new[]{new Vector2(.22f,0),new Vector2(.14f,.22f),new Vector2(0,.43f)},fur,12,R(0,0,-12));
+            m.Sphere(V(0,.75f,-.31f),V(.34f,.44f,.05f),Blue,segments:16,rings:9);
+            m.Box(V(0,.77f,-.36f),V(.58f,.09f,.05f),.025f,White);
+            foreach(float s in new[]{-1f,1f})
+            {
+                m.Sphere(V(s*.19f,1.52f,-.405f),V(.065f,.085f,.03f),DarkWood,segments:12,rings:7);
+                m.Sphere(V(s*.17f,1.32f,-.42f),V(.17f,.11f,.045f),Cream,segments:12,rings:7);
+                m.Sphere(V(s*.23f,.18f,-.05f),V(.18f,.21f,.23f),fur,segments:14,rings:8);
+            }
+            m.Sphere(V(0,1.34f,-.475f),V(.055f,.04f,.025f),Pink,segments:10,rings:6);
+            foreach(float y in new[]{1.31f,1.38f})foreach(float s in new[]{-1f,1f})m.Tube(new[]{V(s*.08f,y,-.46f),V(s*.42f,y+(y-1.34f)*.6f,-.49f)},.009f,DarkWood,5);
+            m.Tube(new[]{V(.34f,.92f,.12f),V(.63f,.9f,.3f),V(.68f,.58f,.32f),V(.48f,.42f,.3f)},.09f,fur,8);
+            m.Sphere(V(-.37f,.72f,-.08f),V(.15f,.25f,.16f),fur,R(0,0,-16),12,8);m.Sphere(V(.37f,.72f,-.08f),V(.15f,.25f,.16f),fur,R(0,0,16),12,8);
+        }
     }
 }

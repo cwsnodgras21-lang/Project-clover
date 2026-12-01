@@ -44,7 +44,11 @@ namespace ProjectClover.Tests
             var player=Object.FindFirstObjectByType<ProjectClover.CloverPlayerController>();
             Assert.That(player,Is.Not.Null);
             Assert.That(Object.FindObjectsByType<ProjectClover.CloverCollectible>(FindObjectsSortMode.None).Length,Is.EqualTo(5));
-            Assert.That(Object.FindFirstObjectByType<ProjectClover.CloverVillageHUD>(),Is.Not.Null);
+            var hud=Object.FindFirstObjectByType<ProjectClover.CloverVillageHUD>();var shopkeeper=Object.FindFirstObjectByType<ProjectClover.CloverShopkeeper>();
+            Assert.That(hud,Is.Not.Null);Assert.That(shopkeeper,Is.Not.Null);
+            shopkeeper.Interact();Assert.That(hud.QuestAccepted,Is.True);
+            for(int i=0;i<5;i++)hud.RegisterCollection();
+            shopkeeper.Interact();Assert.That(hud.RewardClaimed,Is.True);Assert.That(shopkeeper.rewardVisual.activeSelf,Is.True);
             var start=player.transform.position;
             player.Move(Vector2.right,.25f);
             Assert.That(Vector3.Distance(start,player.transform.position),Is.GreaterThan(.5f));
