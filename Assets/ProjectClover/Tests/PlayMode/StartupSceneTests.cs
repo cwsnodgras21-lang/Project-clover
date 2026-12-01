@@ -36,5 +36,18 @@ namespace ProjectClover.Tests
             var bounds=skins[0].bounds;foreach(var skin in skins)bounds.Encapsulate(skin.bounds);
             Assert.That(bounds.size.y,Is.InRange(1.8f,3.5f),"FBX import must preserve the authored meter scale.");
         }
+        [UnityTest]
+        public IEnumerator VillageLoopHasMovementAndFiveCollectibles()
+        {
+            yield return SceneManager.LoadSceneAsync("Assets/Scenes/CloverVillage.unity",LoadSceneMode.Single);
+            yield return null;
+            var player=Object.FindFirstObjectByType<ProjectClover.CloverPlayerController>();
+            Assert.That(player,Is.Not.Null);
+            Assert.That(Object.FindObjectsByType<ProjectClover.CloverCollectible>(FindObjectsSortMode.None).Length,Is.EqualTo(5));
+            Assert.That(Object.FindFirstObjectByType<ProjectClover.CloverVillageHUD>(),Is.Not.Null);
+            var start=player.transform.position;
+            player.Move(Vector2.right,.25f);
+            Assert.That(Vector3.Distance(start,player.transform.position),Is.GreaterThan(.5f));
+        }
     }
 }

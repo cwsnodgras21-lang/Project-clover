@@ -1,6 +1,6 @@
 # Project Clover art pipeline
 
-The first visual milestone is implemented in `Assets/Scenes/CloverVillage.unity`. It is an art-direction prototype: a rabbit character, cottage, shop, stone paths, pond and bridge, trees, flowers, shrubs, fencing, benches, lamps, produce props, and a custom URP storybook shader. The assets follow the six images in `docs/design/concept-art/` and are built from original project geometry.
+The first visual milestone is implemented in `Assets/Scenes/CloverVillage.unity`. It contains a rabbit character, cottage, shop, stone paths, pond and bridge, trees, flowers, shrubs, fencing, benches, lamps, produce props, and a custom URP storybook shader. The scene is also playable: keyboard, gamepad, and touch input move the rabbit; the camera follows; locomotion animates; and five clovers drive a small collection counter. The assets follow the six images in `docs/design/concept-art/` and are built from original project geometry.
 
 ## Rebuild the milestone
 
@@ -24,4 +24,4 @@ Repeated vegetation and props have near/far LOD meshes and automated triangle-bu
 
 ## Recommended next milestone
 
-Approve or revise this composition first. Then refine the rabbit expressions and animation timing, improve tree silhouettes and terrain transitions, add collision/navigation surfaces, and implement a small playable loop with mobile movement, one NPC interaction, and one collectible. Keep the scope to this village corner until it is pleasant to control and stable on a real device.
+Approve or revise this composition and movement feel first. Then refine the rabbit expressions and animation timing, improve tree silhouettes and terrain transitions, and extend the loop with one NPC interaction plus a simple reward. Keep the scope to this village corner until it is pleasant to control and stable on a real device.

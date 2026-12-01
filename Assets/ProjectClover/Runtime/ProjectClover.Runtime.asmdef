@@ -1,0 +1,5 @@
+{
+  "name": "ProjectClover.Runtime",
+  "rootNamespace": "ProjectClover",
+  "references": ["Unity.InputSystem"]
+}
