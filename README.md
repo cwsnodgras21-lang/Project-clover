@@ -39,6 +39,8 @@ To regenerate the village assets, Blender rabbit, previews, and verification res
 
 Open `Assets/Scenes/CloverVillage.unity` and press Play. Move with WASD, arrow keys, a gamepad left stick, or a drag on the left side of a touch screen. Talk to Saffron outside the Bluebell shop with E, the gamepad south button, or the mobile Talk button. Saffron asks for the five floating clovers and awards a visible Daisy Pin when the errand is complete. Quest acceptance, individual collected clovers, the reward, and player position save automatically to `clover-save-v1.json` under Unity's persistent data directory. Dialogue branching and inventory are still future work.
 
+Press Escape, the gamepad Start button, or the top-right pause button to resume, adjust sound, or start a new game. New Game requires a second confirmation before deleting saved village progress.
+
 Unity must have a usable license for the account running the process. First import needs package-registry access and writable project/cache directories. Do not run multiple Unity processes against the same checkout. The installed standalone .NET SDK is not a substitute for Unity compilation.
 
 ## Browser

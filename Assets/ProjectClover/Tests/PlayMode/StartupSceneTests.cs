@@ -49,6 +49,7 @@ namespace ProjectClover.Tests
             Assert.That(Object.FindObjectsByType<ProjectClover.CloverCollectible>(FindObjectsSortMode.None).Length,Is.EqualTo(5));
             var hud=Object.FindFirstObjectByType<ProjectClover.CloverVillageHUD>();var shopkeeper=Object.FindFirstObjectByType<ProjectClover.CloverShopkeeper>();
             Assert.That(hud,Is.Not.Null);Assert.That(shopkeeper,Is.Not.Null);
+            var pause=Object.FindFirstObjectByType<ProjectClover.CloverPauseMenu>();Assert.That(pause,Is.Not.Null);pause.SetPaused(true);Assert.That(Time.timeScale,Is.Zero);pause.SetPaused(false);Assert.That(Time.timeScale,Is.EqualTo(1));
             shopkeeper.Interact();Assert.That(hud.QuestAccepted,Is.True);
             for(int i=0;i<5;i++){ProjectClover.CloverSaveSystem.MarkCollected($"village-clover-{i+1}");hud.RegisterCollection();}
             shopkeeper.Interact();Assert.That(hud.RewardClaimed,Is.True);Assert.That(shopkeeper.rewardVisual.activeSelf,Is.True);
