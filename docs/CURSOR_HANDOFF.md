@@ -4,7 +4,7 @@ Prepared November 30, 2026. Read this document and visually inspect all six link
 
 ## November 30, 2026 implementation update
 
-The first village corner is now implemented on `feat/first-village-art`. Blender 5.3 generates the editable rabbit source and FBX. The scene includes keyboard, gamepad, and touch movement, camera follow, Idle/Walk switching, and a complete five-clover errand from Saffron the cat shopkeeper with a Daisy Pin reward. Start with [the current art pipeline and limitations](design/ART_PIPELINE.md); the original plan below remains useful design context but its statements that implementation has not started are historical.
+The first village corner is now implemented on `feat/first-village-art`. Blender 5.3 generates the editable rabbit source and FBX. The scene includes keyboard, gamepad, and touch movement, camera follow, Idle/Walk switching, and a complete five-clover errand from Saffron the cat shopkeeper with a Daisy Pin reward. Quest, collectible, reward, and player-position progress persist through `CloverSaveSystem`. Start with [the current art pipeline and limitations](design/ART_PIPELINE.md); the original plan below remains useful design context but its statements that implementation has not started are historical.
 
 ## Objective and current authorization
 

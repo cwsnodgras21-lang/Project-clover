@@ -1,6 +1,6 @@
 # Project Clover art pipeline
 
-The first visual milestone is implemented in `Assets/Scenes/CloverVillage.unity`. It contains a rabbit character, cottage, shop, stone paths, pond and bridge, trees, flowers, shrubs, fencing, benches, lamps, produce props, and a custom URP storybook shader. The scene is also playable: keyboard, gamepad, and touch input move the rabbit; the camera follows; locomotion animates; and Saffron the cat shopkeeper offers a five-clover errand with a visible Daisy Pin reward. The assets follow the six images in `docs/design/concept-art/` and are built from original project geometry.
+The first visual milestone is implemented in `Assets/Scenes/CloverVillage.unity`. It contains a rabbit character, cottage, shop, stone paths, pond and bridge, trees, flowers, shrubs, fencing, benches, lamps, produce props, and a custom URP storybook shader. The scene is also playable: keyboard, gamepad, and touch input move the rabbit; the camera follows; locomotion animates; and Saffron the cat shopkeeper offers a five-clover errand with a visible Daisy Pin reward. Quest progress, each collectible, the reward, and player position persist in a versioned JSON save. The assets follow the six images in `docs/design/concept-art/` and are built from original project geometry.
 
 ## Rebuild the milestone
 
@@ -24,4 +24,4 @@ Repeated vegetation and props have near/far LOD meshes and automated triangle-bu
 
 ## Recommended next milestone
 
-Approve or revise this composition, movement feel, and quest presentation first. Then refine the rabbit expressions and animation timing, improve tree silhouettes and terrain transitions, and add saving for the completed errand and earned cosmetic. Keep the scope to this village corner until it is pleasant to control and stable on a real device.
+Approve or revise this composition, movement feel, and quest presentation first. Then refine the rabbit expressions and animation timing, improve tree silhouettes and terrain transitions, and add a small pause/settings screen with an explicit new-game action. Keep the scope to this village corner until it is pleasant to control and stable on a real device.
