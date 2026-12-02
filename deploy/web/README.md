@@ -1,4 +1,8 @@
-# Manual Unity Web deployment
+# Web deployment
+
+Merging to `main` publishes https://projectclover-nine.vercel.app. The self-hosted runner on this PC builds the Unity web player and deploys that build. Repository-triggered Vercel builds are skipped, so the Unity project itself is never the website.
+
+## Manual build
 
 Use Unity 6000.6.11f1 with Web Build Support. Run from the Unity project root in PowerShell.
 
@@ -27,4 +31,4 @@ npx vercel build --prod
 npx vercel deploy --prebuilt --prod
 ```
 
-The gzip response headers in `vercel.json` are required for the generated Unity files. The linked Git project skips repository-triggered Vercel builds until a Unity build pipeline is in place.
+The gzip response headers in `vercel.json` are required for the generated Unity files. The manual commands above are the fallback. A merge to `main` runs `.github/workflows/web-release.yml` and does this on the runner.

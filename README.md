@@ -45,7 +45,7 @@ Unity must have a usable license for the account running the process. First impo
 
 ## Browser
 
-The playable page is a local Unity Web build deployed with the Vercel CLI, the same way as [factory-reset](https://github.com/cwsnodgras21-lang/factory-reset). Follow [deploy/web/README.md](deploy/web/README.md). No GitHub Actions secrets are used. Install Web Build Support for 6000.6.11f1 before the first build.
+Merging to `main` publishes the playable page at https://projectclover-nine.vercel.app, the same way as [factory-reset](https://github.com/cwsnodgras21-lang/factory-reset). The job is `.github/workflows/web-release.yml`. See [deploy/web/README.md](deploy/web/README.md). Install Web Build Support for 6000.6.11f1 before the first build.
 
 ## iPhone build path
 

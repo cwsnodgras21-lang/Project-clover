@@ -1,0 +1,85 @@
+# Builds the Unity Web player and deploys it
+# to the projectclover Vercel production project
+# on every merge to main. Runs on a self-hosted Windows runner that has Unity 6000.6.11f1 installed
+# and signed in through Unity Hub (Unity Personal can't activate on hosted runners without a
+# license file). See deploy/web/README.md for the one-time setup.
+name: Web release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One release at a time; a newer merge waits instead of cancelling a deploy in flight.
+concurrency:
+  group: web-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: [self-hosted, Windows, unity-6000.6.11f1]
+    timeout-minutes: 120
+    env:
+      UNITY_EDITOR: ${{ vars.UNITY_EDITOR_PATH || 'C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe' }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_CLI: vercel@68.0.0
+    steps:
+      - name: Check configuration
+        shell: powershell
+        run: |
+          $missing = @('VERCEL_ORG_ID', 'VERCEL_PROJECT_ID', 'VERCEL_TOKEN') | Where-Object { -not [Environment]::GetEnvironmentVariable($_) }
+          if ($missing) { throw "Missing repository settings: $($missing -join ', '). See deploy/web/README.md." }
+          if (-not (Test-Path $env:UNITY_EDITOR)) { throw "Unity not found at $env:UNITY_EDITOR" }
+
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          clean: false # keep the ignored Library folder so each build only reimports what changed
+
+      - name: Build Unity Web
+        shell: powershell
+        run: |
+          if (Test-Path Builds\Web) { Remove-Item Builds\Web -Recurse -Force }
+          $log = Join-Path $env:RUNNER_TEMP 'unity-web.log'
+          $unityArgs = @(
+              '-batchmode', '-nographics', '-quit',
+              '-projectPath', ('"' + (Get-Location).Path + '"'),
+              '-buildTarget', 'WebGL',
+              '-executeMethod', 'ProjectClover.Editor.ProjectAutomation.BuildWeb',
+              '-logFile', ('"' + $log + '"')
+          )
+          $unity = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $unityArgs -Wait -PassThru -NoNewWindow
+          if ($unity.ExitCode -ne 0 -or -not (Test-Path Builds\Web\index.html)) {
+              Get-Content $log -Tail 120
+              throw "Unity Web build failed (exit $($unity.ExitCode))."
+          }
+
+      - name: Keep the Unity log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-web-log
+          path: ${{ runner.temp }}/unity-web.log
+          retention-days: 7
+
+      - name: Deploy to Vercel production
+        shell: powershell
+        run: |
+          # Deploy from a staging copy outside the checkout so Vercel files never land in the repo.
+          $stage = Join-Path $env:RUNNER_TEMP 'web-release'
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          Copy-Item Builds\Web $stage -Recurse
+          Set-Location $stage
+          npx --yes $env:VERCEL_CLI pull --yes --environment=production --token=$env:VERCEL_TOKEN
+          if ($LASTEXITCODE -ne 0) { throw 'vercel pull failed' }
+          npx --yes $env:VERCEL_CLI build --prod --token=$env:VERCEL_TOKEN
+          if ($LASTEXITCODE -ne 0) { throw 'vercel build failed' }
+          $url = npx --yes $env:VERCEL_CLI deploy --prebuilt --prod --token=$env:VERCEL_TOKEN
+          if ($LASTEXITCODE -ne 0) { throw 'vercel deploy failed' }
+          "Deployed $env:GITHUB_SHA to production: $url" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+          Remove-Item (Join-Path $stage '.vercel') -Recurse -Force -ErrorAction SilentlyContinue
