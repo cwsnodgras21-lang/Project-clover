@@ -11,6 +11,7 @@ namespace ProjectClover
         Animator animator;
         Camera view;
         string animationState;
+        const int PointerId = -2;
         Vector2 touchOrigin;
         int touchId = -1;
         Vector2 touchMove;
@@ -49,12 +50,43 @@ namespace ProjectClover
 
         void ReadTouch()
         {
-            touchMove = Vector2.zero; if (Touchscreen.current == null) return;
-            var touch = Touchscreen.current.primaryTouch; var phase = touch.phase.ReadValue(); var position = touch.position.ReadValue();
+            touchMove = Vector2.zero;
             var place = CloverPhoneChrome.Place(Screen.width, Screen.height, Screen.safeArea, CloverStorybookUI.Scale);
-            if (phase == UnityEngine.InputSystem.TouchPhase.Began && place.AcceptsWalkTouch(Screen.width, Screen.height, position)) { touchId = touch.touchId.ReadValue(); touchOrigin = position; }
-            if (touch.touchId.ReadValue() == touchId && (phase == UnityEngine.InputSystem.TouchPhase.Moved || phase == UnityEngine.InputSystem.TouchPhase.Stationary)) touchMove = Vector2.ClampMagnitude((position - touchOrigin) / 90f, 1);
+            if (!ReadTouchscreen(place)) ReadPointer(place);
+        }
+
+        bool ReadTouchscreen(CloverPhonePlaces place)
+        {
+            var screen = Touchscreen.current;
+            if (screen == null) return false;
+            var touch = screen.primaryTouch;
+            var phase = touch.phase.ReadValue();
+            if (phase == UnityEngine.InputSystem.TouchPhase.None) return false;
+            var position = touch.position.ReadValue();
+            if (phase == UnityEngine.InputSystem.TouchPhase.Began && place.AcceptsWalkTouch(Screen.width, Screen.height, position))
+            {
+                touchId = touch.touchId.ReadValue();
+                touchOrigin = position;
+            }
+            if (touch.touchId.ReadValue() == touchId && (phase == UnityEngine.InputSystem.TouchPhase.Moved || phase == UnityEngine.InputSystem.TouchPhase.Stationary))
+                touchMove = Vector2.ClampMagnitude((position - touchOrigin) / 90f, 1f);
             if (phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled) touchId = -1;
+            return true;
+        }
+
+        void ReadPointer(CloverPhonePlaces place)
+        {
+            var pointer = Pointer.current;
+            if (pointer == null) return;
+            var position = pointer.position.ReadValue();
+            if (pointer.press.wasPressedThisFrame && place.AcceptsWalkTouch(Screen.width, Screen.height, position))
+            {
+                touchId = PointerId;
+                touchOrigin = position;
+            }
+            if (touchId == PointerId && pointer.press.isPressed)
+                touchMove = Vector2.ClampMagnitude((position - touchOrigin) / 90f, 1f);
+            if (touchId == PointerId && !pointer.press.isPressed) touchId = -1;
         }
 
         public void Move(Vector2 input, float deltaTime)
@@ -77,10 +109,26 @@ namespace ProjectClover
         void SetAnimation(string state) { if (!animator || animationState == state) return; animationState = state; animator.CrossFade(state, .12f); }
         void OnGUI()
         {
-            if (touchId < 0) return;
-            var center = new Vector2(touchOrigin.x, Screen.height - touchOrigin.y); var knob = center + new Vector2(touchMove.x, -touchMove.y) * 70f;
-            CloverStorybookUI.Fill(new Rect(center.x - 58, center.y - 58, 116, 116), new Color(1f, .95f, .86f, .35f));
-            CloverStorybookUI.Fill(new Rect(knob.x - 26, knob.y - 26, 52, 52), new Color(.95f, .78f, .48f, .85f));
+            if (touchId == -1 && CloverPhoneChrome.BlocksPlay) return;
+            var scale = CloverStorybookUI.Scale;
+            Vector2 center;
+            Vector2 knob;
+            if (touchId != -1)
+            {
+                center = new Vector2(touchOrigin.x, Screen.height - touchOrigin.y);
+                knob = center + new Vector2(touchMove.x, -touchMove.y) * 70f * scale;
+            }
+            else
+            {
+                var place = CloverPhoneChrome.Place(Screen.width, Screen.height, Screen.safeArea, scale);
+                var x = place.Safe.xMin + 78f * scale;
+                var y = place.Landscape ? Screen.height - place.Safe.yMin - 90f * scale : place.Dock.y - 90f * scale;
+                center = knob = new Vector2(x, y);
+            }
+            var ring = 58f * scale;
+            var cap = 26f * scale;
+            CloverStorybookUI.Fill(new Rect(center.x - ring, center.y - ring, ring * 2f, ring * 2f), new Color(1f, .95f, .86f, touchId == -1 ? .28f : .35f));
+            CloverStorybookUI.Fill(new Rect(knob.x - cap, knob.y - cap, cap * 2f, cap * 2f), new Color(.95f, .78f, .48f, .85f));
         }
     }
 }
