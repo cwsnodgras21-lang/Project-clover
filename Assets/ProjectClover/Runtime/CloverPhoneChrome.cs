@@ -90,7 +90,7 @@ namespace ProjectClover
                 var dockTop = pause.yMax + 10f * scale;
                 dock = new Rect(safe.xMax - dockWidth - 10f * scale, dockTop, dockWidth, Mathf.Max(40f, talk.y - 10f * scale - dockTop));
                 var gap = 8f * scale;
-                var offerTop = top + 86f * scale;
+                var offerTop = top + CloverStorybookUI.QuestClearance * scale;
                 var size = Mathf.Min(68f * scale, Mathf.Max(28f * scale, (height * .64f - 8f * scale - offerTop - gap * 2f) / 3f));
                 var x = safe.xMin + 12f * scale;
                 shop = new Rect(x, offerTop, size, size);

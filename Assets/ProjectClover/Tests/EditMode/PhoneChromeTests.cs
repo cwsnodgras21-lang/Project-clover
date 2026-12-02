@@ -72,5 +72,13 @@ namespace ProjectClover.Tests
             Assert.That(PlayerSettings.allowedAutorotateToLandscapeLeft, Is.True);
             Assert.That(PlayerSettings.allowedAutorotateToLandscapeRight, Is.True);
         }
+
+        [Test]
+        public void StorybookFontsAndQuestChimeAreImported()
+        {
+            Assert.That(Resources.Load<Font>("Fonts/Fredoka-SemiBold"), Is.Not.Null);
+            Assert.That(Resources.Load<Font>("Fonts/Nunito-Regular"), Is.Not.Null);
+            Assert.That(Resources.Load<AudioClip>("Audio/quest-chime"), Is.Not.Null);
+        }
     }
 }
