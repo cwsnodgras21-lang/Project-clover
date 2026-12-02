@@ -13,6 +13,8 @@ namespace ProjectClover
             public int version = 1;
             public bool questAccepted;
             public bool rewardClaimed;
+            public bool berryQuestAccepted;
+            public bool berryRewardClaimed;
             public List<string> collectedClovers = new();
             public bool hasPlayerPosition;
             public float playerX, playerY, playerZ;
@@ -53,6 +55,14 @@ namespace ProjectClover
             catch (Exception exception) { Debug.LogWarning($"Could not save Clover progress: {exception.Message}"); }
         }
 
+        public static int CountWithPrefix(string prefix)
+        {
+            var count = 0;
+            var list = Current.collectedClovers;
+            for (var i = 0; i < list.Count; i++)
+                if (!string.IsNullOrEmpty(list[i]) && list[i].StartsWith(prefix)) count++;
+            return count;
+        }
         public static bool HasCollected(string id) => !string.IsNullOrEmpty(id) && Current.collectedClovers.Contains(id);
         public static void MarkCollected(string id)
         {

@@ -4,7 +4,7 @@ namespace ProjectClover
 {
     public sealed class CloverCollectible : MonoBehaviour
     {
-        public static event Action Collected;
+        public static event Action<string> Collected;
         public string collectibleId;
         Vector3 start;
         void Start() { start = transform.position; if (CloverSaveSystem.HasCollected(collectibleId)) Destroy(gameObject); }
@@ -12,7 +12,7 @@ namespace ProjectClover
         void OnTriggerEnter(Collider other)
         {
             if (!other.GetComponentInParent<CloverPlayerController>()) return;
-            CloverSaveSystem.MarkCollected(collectibleId); Collected?.Invoke(); Destroy(gameObject);
+            CloverSaveSystem.MarkCollected(collectibleId); Collected?.Invoke(collectibleId); Destroy(gameObject);
         }
     }
 }

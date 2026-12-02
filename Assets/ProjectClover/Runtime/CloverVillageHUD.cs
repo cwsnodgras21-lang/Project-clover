@@ -13,17 +13,25 @@ namespace ProjectClover
         bool speech;
         public int TotalClovers => totalClovers;
         public int CollectedCount { get; private set; }
+        public int BerryCount { get; private set; }
         public bool QuestAccepted { get; private set; }
         public bool RewardClaimed { get; private set; }
+        public bool BerryQuestAccepted { get; private set; }
+        public bool BerryRewardClaimed { get; private set; }
         public bool HasSpeech => speech && Time.time < messageUntil;
 
         void Awake()
         {
+            CloverVillageContent.PlaceIfMissing();
             var save = CloverSaveSystem.Current;
             QuestAccepted = save.questAccepted;
             RewardClaimed = save.rewardClaimed;
-            CollectedCount = Mathf.Min(totalClovers, save.collectedClovers.Count);
+            BerryQuestAccepted = save.berryQuestAccepted;
+            BerryRewardClaimed = save.berryRewardClaimed;
+            CollectedCount = Mathf.Min(totalClovers, CloverSaveSystem.CountWithPrefix(CloverErrands.Clovers.IdPrefix));
+            BerryCount = Mathf.Min(CloverErrands.Berries.Count, CloverSaveSystem.CountWithPrefix(CloverErrands.Berries.IdPrefix));
             if (!QuestAccepted) ShowToast("Follow the stones to the Bluebell shop.");
+            else if (RewardClaimed && !BerryQuestAccepted) ShowToast("Pip is waiting by the berry hedge.");
             chime = gameObject.AddComponent<AudioSource>();
             chime.playOnAwake = false;
             chime.spatialBlend = 0f;
@@ -35,9 +43,13 @@ namespace ProjectClover
             if (chime != null && chime.clip != null) chime.PlayOneShot(chime.clip, .55f);
         }
 
-        void OnEnable() { CloverCollectible.Collected += Collect; }
-        void OnDisable() { CloverCollectible.Collected -= Collect; }
-        void Collect() { RegisterCollection(); }
+        void OnEnable() { CloverCollectible.Collected += OnCollected; }
+        void OnDisable() { CloverCollectible.Collected -= OnCollected; }
+        void OnCollected(string id)
+        {
+            if (!string.IsNullOrEmpty(id) && id.StartsWith(CloverErrands.Berries.IdPrefix)) RegisterBerry();
+            else RegisterCollection();
+        }
 
         public void RegisterCollection()
         {
@@ -49,6 +61,15 @@ namespace ProjectClover
 
         public void BeginQuest(string text) { QuestAccepted = true; CloverSaveSystem.Current.questAccepted = true; CloverSaveSystem.Save(); ShowSpeech("Saffron", text); }
         public void ClaimReward(string text) { RewardClaimed = true; CloverSaveSystem.Current.rewardClaimed = true; CloverSaveSystem.Save(); PlayChime(); ShowSpeech("Saffron", text); }
+        public void BeginBerryQuest(string text) { BerryQuestAccepted = true; CloverSaveSystem.Current.berryQuestAccepted = true; CloverSaveSystem.Save(); ShowSpeech("Pip", text); }
+        public void RegisterBerry()
+        {
+            BerryCount = Mathf.Min(CloverErrands.Berries.Count, BerryCount + 1);
+            PlayChime();
+            if (BerryCount == CloverErrands.Berries.Count) ShowSpeech("Pip", "That's the last berry. I'm waiting by the hedge.");
+            else ShowToast($"A sweet berry. {BerryCount} of {CloverErrands.Berries.Count}.");
+        }
+        public void ClaimBerryReward(string text) { BerryRewardClaimed = true; CloverSaveSystem.Current.berryRewardClaimed = true; CloverSaveSystem.Save(); PlayChime(); ShowSpeech("Pip", text); }
         public void ShowSpeech(string name, string text) { speaker = name; message = text; speech = true; messageStart = Time.time; messageUntil = Time.time + 7.5f; }
         public void ShowToast(string text)
         {
@@ -63,7 +84,7 @@ namespace ProjectClover
             if (Time.timeScale == 0f) return;
             var scale = CloverStorybookUI.Scale;
             var safe = Screen.safeArea;
-            if (QuestAccepted) DrawQuest(scale, safe);
+            if (QuestAccepted) { if (RewardClaimed) DrawBerryQuest(scale, safe); else DrawQuest(scale, safe); }
             if (string.IsNullOrEmpty(message) || Time.time >= messageUntil) return;
             var place = CloverPhoneChrome.Place(Screen.width, Screen.height, safe, scale);
             var height = speech ? 112f * scale : 68f * scale;
@@ -121,6 +142,19 @@ namespace ProjectClover
                 CloverStorybookUI.Clover(new Rect(textX + i * (pip + 4f * scale), rowY, pip, pip), RewardClaimed || i < CollectedCount);
             var count = RewardClaimed ? "Pinned" : $"{CollectedCount} of {totalClovers}";
             GUI.Label(new Rect(textX + totalClovers * (pip + 4f * scale), rowY - 2f * scale, 72f * scale, pip + 4f * scale), count, CloverStorybookUI.Text(13, TextAnchor.MiddleLeft, FontStyle.Normal));
+        }
+
+        void DrawBerryQuest(float scale, Rect safe)
+        {
+            var chip = new Rect(safe.xMin + 16f * scale, Screen.height - safe.yMax + 16f * scale, Mathf.Min(300f * scale, safe.width * .62f), CloverStorybookUI.QuestCardHeight * scale);
+            CloverStorybookUI.Panel(chip);
+            CloverStorybookUI.Stitch(chip);
+            var errand = CloverErrands.Berries;
+            var title = BerryRewardClaimed ? "Berry Ribbon" : BerryQuestAccepted ? errand.Title : "Find Pip";
+            var detail = BerryRewardClaimed ? "Tied on your hat" : BerryQuestAccepted ? $"{BerryCount}  of  {errand.Count}" : "By the berry hedge";
+            GUI.Label(new Rect(chip.x + 16f * scale, chip.y + 18f * scale, chip.width - 32f * scale, 22f * scale), "VILLAGE QUEST", CloverStorybookUI.Text(11, TextAnchor.MiddleLeft, FontStyle.Normal));
+            GUI.Label(new Rect(chip.x + 16f * scale, chip.y + 40f * scale, chip.width - 32f * scale, 28f * scale), title, CloverStorybookUI.Text(18, TextAnchor.MiddleLeft));
+            GUI.Label(new Rect(chip.x + 16f * scale, chip.y + 72f * scale, chip.width - 32f * scale, 22f * scale), detail, CloverStorybookUI.Text(15, TextAnchor.MiddleLeft, FontStyle.Normal));
         }
     }
 }
