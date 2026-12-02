@@ -1,9 +1,9 @@
 # Manual Unity Web deployment
 
-Use Unity 6000.3.29f1 with Web Build Support. Run from the Unity project root in PowerShell.
+Use Unity 6000.6.11f1 with Web Build Support. Run from the Unity project root in PowerShell.
 
 ```powershell
-$editor = 'C:/Program Files/Unity/Hub/Editor/6000.3.29f1/Editor/Unity.exe'
+$editor = 'C:/Program Files/Unity/Hub/Editor/6000.6.11f1/Editor/Unity.exe'
 $game = (Get-Location).Path
 $buildArgs = @(
     '-batchmode', '-nographics', '-quit',

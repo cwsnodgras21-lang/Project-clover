@@ -41,7 +41,7 @@ LODGroup:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 337483097618541127}
-  serializedVersion: 2
+  serializedVersion: 3
   m_LocalReferencePoint: {x: 0, y: 0.26999998, z: 0}
   m_Size: 1.1261379
   m_FadeMode: 0
@@ -57,6 +57,7 @@ LODGroup:
     renderers:
     - renderer: {fileID: 2623573965665793824}
   m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7374169109684828067
 GameObject:
   m_ObjectHideFlags: 0

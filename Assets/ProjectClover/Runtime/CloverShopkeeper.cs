@@ -27,7 +27,7 @@ namespace ProjectClover
             var desired=restingRotation;
             if(IsPlayerNearby){var toward=player.transform.position-transform.position;toward.y=0;if(toward.sqrMagnitude>.01f)desired=Quaternion.LookRotation(-toward.normalized);}
             transform.rotation=Quaternion.Slerp(transform.rotation,desired,Time.deltaTime*5f);
-            if (!IsPlayerNearby) return;
+            if (!IsPlayerNearby || CloverPhoneChrome.BlocksPlay) return;
             if ((Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame)) Interact();
         }
@@ -37,24 +37,27 @@ namespace ProjectClover
             if (!hud) hud = FindFirstObjectByType<CloverVillageHUD>();
             if (!hud) return;
             if (!hud.QuestAccepted)
-                hud.BeginQuest("Saffron: The breeze scattered five lucky clovers. Could you gather them?");
+                hud.BeginQuest("The breeze scattered five lucky clovers. Could you gather them?");
             else if (hud.CollectedCount < hud.TotalClovers)
-                hud.ShowMessage($"Saffron: You’ve found {hud.CollectedCount}. Only {hud.TotalClovers - hud.CollectedCount} to go!");
+            {
+                var left = hud.TotalClovers - hud.CollectedCount;
+                hud.ShowSpeech("Saffron", left == 1 ? "One clover is still out there." : $"You've found {hud.CollectedCount}. {left} are still hiding.");
+            }
             else if (!hud.RewardClaimed)
             {
                 if (rewardVisual) rewardVisual.SetActive(true);
-                hud.ClaimReward("Saffron: Every clover! Please take this Daisy Pin for your hat.");
+                hud.ClaimReward("Every clover! Please take this Daisy Pin for your hat.");
             }
-            else hud.ShowMessage("Saffron: That Daisy Pin looks perfect on you!");
+            else hud.ShowSpeech("Saffron", "That Daisy Pin looks perfect on you.");
         }
 
         void OnGUI()
         {
-            if (!IsPlayerNearby) return;
-            var scale = Mathf.Max(1f, Screen.height / 900f);
-            var rect = new Rect(Screen.width - 235 * scale, Screen.height - 105 * scale, 205 * scale, 68 * scale);
-            var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(19 * scale), fontStyle = FontStyle.Bold };
-            if (GUI.Button(rect, "Talk to Saffron\nE / Tap", style)) Interact();
+            if (!IsPlayerNearby || Time.timeScale == 0f || (hud && hud.HasSpeech)) return;
+            var scale = CloverStorybookUI.Scale;
+            var rect = CloverPhoneChrome.Place(Screen.width, Screen.height, Screen.safeArea, scale).Talk;
+            CloverStorybookUI.Panel(rect);
+            if (GUI.Button(rect, "Talk", CloverStorybookUI.Text(18, TextAnchor.MiddleCenter))) Interact();
         }
     }
 }
