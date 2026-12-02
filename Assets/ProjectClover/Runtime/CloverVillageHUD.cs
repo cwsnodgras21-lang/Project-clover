@@ -5,9 +5,11 @@ namespace ProjectClover
     public sealed class CloverVillageHUD : MonoBehaviour
     {
         [SerializeField] int totalClovers = 5;
+        AudioSource chime;
         string speaker;
         string message;
         float messageUntil;
+        float messageStart;
         bool speech;
         public int TotalClovers => totalClovers;
         public int CollectedCount { get; private set; }
@@ -22,6 +24,15 @@ namespace ProjectClover
             RewardClaimed = save.rewardClaimed;
             CollectedCount = Mathf.Min(totalClovers, save.collectedClovers.Count);
             if (!QuestAccepted) ShowToast("Follow the stones to the Bluebell shop.");
+            chime = gameObject.AddComponent<AudioSource>();
+            chime.playOnAwake = false;
+            chime.spatialBlend = 0f;
+            chime.clip = Resources.Load<AudioClip>("Audio/quest-chime");
+        }
+
+        void PlayChime()
+        {
+            if (chime != null && chime.clip != null) chime.PlayOneShot(chime.clip, .55f);
         }
 
         void OnEnable() { CloverCollectible.Collected += Collect; }
@@ -31,18 +42,20 @@ namespace ProjectClover
         public void RegisterCollection()
         {
             CollectedCount = Mathf.Min(totalClovers, CollectedCount + 1);
+            PlayChime();
             if (CollectedCount == totalClovers) ShowSpeech("Clover", "That's the last one. Saffron is waiting by the shop.");
             else ShowToast($"A lucky clover. {CollectedCount} of {totalClovers}.");
         }
 
         public void BeginQuest(string text) { QuestAccepted = true; CloverSaveSystem.Current.questAccepted = true; CloverSaveSystem.Save(); ShowSpeech("Saffron", text); }
-        public void ClaimReward(string text) { RewardClaimed = true; CloverSaveSystem.Current.rewardClaimed = true; CloverSaveSystem.Save(); ShowSpeech("Saffron", text); }
-        public void ShowSpeech(string name, string text) { speaker = name; message = text; speech = true; messageUntil = Time.time + 7.5f; }
+        public void ClaimReward(string text) { RewardClaimed = true; CloverSaveSystem.Current.rewardClaimed = true; CloverSaveSystem.Save(); PlayChime(); ShowSpeech("Saffron", text); }
+        public void ShowSpeech(string name, string text) { speaker = name; message = text; speech = true; messageStart = Time.time; messageUntil = Time.time + 7.5f; }
         public void ShowToast(string text)
         {
             if (HasSpeech) return;
-            speaker = null; message = text; speech = false; messageUntil = Time.time + 3.2f;
+            speaker = null; message = text; speech = false; messageStart = Time.time; messageUntil = Time.time + 3.2f;
         }
+        public void DismissMessage() { messageUntil = Time.time; }
         public void ShowMessage(string text) { ShowSpeech("Saffron", text); }
 
         void OnGUI()
@@ -50,32 +63,64 @@ namespace ProjectClover
             if (Time.timeScale == 0f) return;
             var scale = CloverStorybookUI.Scale;
             var safe = Screen.safeArea;
-            if (QuestAccepted)
-            {
-                var chip = new Rect(safe.xMin + 16 * scale, Screen.height - safe.yMax + 16 * scale, Mathf.Min(260 * scale, safe.width * .62f), 58 * scale);
-                CloverStorybookUI.Panel(chip);
-                var title = RewardClaimed ? "Daisy Pin" : "Clover Errand";
-                var detail = RewardClaimed ? "Pinned on your hat" : $"{CollectedCount}  of  {totalClovers}";
-                GUI.Label(new Rect(chip.x + 14 * scale, chip.y + 4 * scale, chip.width - 22 * scale, 26 * scale), title, CloverStorybookUI.Text(17, TextAnchor.MiddleLeft));
-                GUI.Label(new Rect(chip.x + 14 * scale, chip.y + 28 * scale, chip.width - 22 * scale, 22 * scale), detail, CloverStorybookUI.Text(15, TextAnchor.MiddleLeft, FontStyle.Normal));
-            }
+            if (QuestAccepted) DrawQuest(scale, safe);
             if (string.IsNullOrEmpty(message) || Time.time >= messageUntil) return;
             var place = CloverPhoneChrome.Place(Screen.width, Screen.height, safe, scale);
-            var height = speech ? 108 * scale : 68 * scale;
+            var height = speech ? 112f * scale : 68f * scale;
             var width = place.Landscape ? Mathf.Min(480f * scale, place.Dock.x - place.Picnic.xMax - 28f * scale) : safe.width - 120 * scale;
-            var card = place.SpeechCard(width, height, 14f * scale);
-            var alpha = Mathf.Clamp01((messageUntil - Time.time) / .45f);
+            var card = place.SpeechCard(width, height, 18f * scale);
+            var age = Time.time - messageStart;
+            var pop = Mathf.Lerp(.94f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(age / .16f)));
+            var alpha = Mathf.Clamp01(age / .12f) * Mathf.Clamp01((messageUntil - Time.time) / .45f);
+            var matrix = GUI.matrix;
+            GUIUtility.ScaleAroundPivot(new Vector2(pop, pop), card.center);
             var previous = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
+            if (speech)
+            {
+                var peek = new Rect(card.xMax - 78f * scale, card.y - 28f * scale, 52f * scale, 48f * scale);
+                CloverStorybookUI.RabbitPeek(peek);
+            }
             CloverStorybookUI.Panel(card);
             if (speech)
             {
-                var tab = new Rect(card.x + 16 * scale, card.y - 16 * scale, 140 * scale, 26 * scale);
-                CloverStorybookUI.Fill(tab, CloverStorybookUI.Tab);
-                GUI.Label(tab, "  " + speaker, CloverStorybookUI.Text(14, TextAnchor.MiddleLeft));
+                var pillWidth = Mathf.Clamp(speaker.Length * 11f * scale, 84f * scale, card.width * .46f);
+                var pill = new Rect(card.x + 16f * scale, card.y - 12f * scale, pillWidth, 28f * scale);
+                CloverStorybookUI.Pill(pill, CloverStorybookUI.Blossom);
+                GUI.Label(pill, speaker, CloverStorybookUI.Text(14, TextAnchor.MiddleCenter, FontStyle.Bold, Color.white));
+                var chevron = new Rect(card.xMax - 34f * scale, card.yMax - 34f * scale, 24f * scale, 24f * scale);
+                CloverStorybookUI.Pill(chevron, new Color(1f, .97f, .93f, 1f));
+                if (GUI.Button(chevron, "v", CloverStorybookUI.Clear(14, TextAnchor.MiddleCenter))) DismissMessage();
             }
-            GUI.Label(new Rect(card.x + 16 * scale, card.y + 12 * scale, card.width - 32 * scale, card.height - 20 * scale), message, CloverStorybookUI.Text(speech ? 20 : 17, TextAnchor.MiddleCenter));
+            var text = new Rect(card.x + 18f * scale, card.y + (speech ? 22f : 8f) * scale, card.width - (speech ? 58f : 36f) * scale, card.height - (speech ? 34f : 16f) * scale);
+            var shown = message;
+            if (speech && !string.IsNullOrEmpty(message))
+            {
+                var count = Mathf.Clamp(Mathf.CeilToInt(age / .028f), 0, message.Length);
+                shown = message.Substring(0, count);
+            }
+            GUI.Label(text, shown, CloverStorybookUI.Text(speech ? 18 : 16, speech ? TextAnchor.UpperLeft : TextAnchor.MiddleCenter, FontStyle.Normal));
             GUI.color = previous;
+            GUI.matrix = matrix;
+        }
+
+        void DrawQuest(float scale, Rect safe)
+        {
+            var chip = new Rect(safe.xMin + 16f * scale, Screen.height - safe.yMax + 16f * scale, Mathf.Min(300f * scale, safe.width * .62f), CloverStorybookUI.QuestCardHeight * scale);
+            CloverStorybookUI.Panel(chip);
+            CloverStorybookUI.Stitch(chip);
+            var icon = new Rect(chip.x + 14f * scale, chip.y + 16f * scale, 40f * scale, 40f * scale);
+            CloverStorybookUI.Clover(icon, true);
+            var textX = icon.xMax + 10f * scale;
+            var textW = chip.xMax - textX - 12f * scale;
+            GUI.Label(new Rect(textX, chip.y + 10f * scale, textW, 16f * scale), "VILLAGE QUEST", CloverStorybookUI.Text(11, TextAnchor.MiddleLeft, FontStyle.Normal));
+            GUI.Label(new Rect(textX, chip.y + 26f * scale, textW, 24f * scale), RewardClaimed ? "Daisy Pin" : "Clover Errand", CloverStorybookUI.Text(18, TextAnchor.MiddleLeft));
+            var pip = 16f * scale;
+            var rowY = chip.yMax - pip - 14f * scale;
+            for (var i = 0; i < totalClovers; i++)
+                CloverStorybookUI.Clover(new Rect(textX + i * (pip + 4f * scale), rowY, pip, pip), RewardClaimed || i < CollectedCount);
+            var count = RewardClaimed ? "Pinned" : $"{CollectedCount} of {totalClovers}";
+            GUI.Label(new Rect(textX + totalClovers * (pip + 4f * scale), rowY - 2f * scale, 72f * scale, pip + 4f * scale), count, CloverStorybookUI.Text(13, TextAnchor.MiddleLeft, FontStyle.Normal));
         }
     }
 }
