@@ -23,7 +23,12 @@ namespace ProjectClover
             if (!CloverSaveSystem.Current.hasPlayerPosition) return;
             character.enabled = false; transform.position = CloverSaveSystem.SavedPlayerPosition; character.enabled = true;
         }
-        void Update() { Move(ReadInput(), Time.deltaTime); }
+        void Update()
+        {
+            var input = ReadInput();
+            if (CloverPhoneChrome.BlocksPlay) input = Vector2.zero;
+            Move(input, Time.deltaTime);
+        }
         void OnApplicationPause(bool paused) { if (paused) CloverSaveSystem.SavePlayerPosition(transform.position); }
         void OnApplicationQuit() { CloverSaveSystem.SavePlayerPosition(transform.position); }
 
@@ -46,7 +51,8 @@ namespace ProjectClover
         {
             touchMove = Vector2.zero; if (Touchscreen.current == null) return;
             var touch = Touchscreen.current.primaryTouch; var phase = touch.phase.ReadValue(); var position = touch.position.ReadValue();
-            if (phase == UnityEngine.InputSystem.TouchPhase.Began && position.x < Screen.width * .45f && position.y < Screen.height * .62f) { touchId = touch.touchId.ReadValue(); touchOrigin = position; }
+            var place = CloverPhoneChrome.Place(Screen.width, Screen.height, Screen.safeArea, CloverStorybookUI.Scale);
+            if (phase == UnityEngine.InputSystem.TouchPhase.Began && place.AcceptsWalkTouch(Screen.width, Screen.height, position)) { touchId = touch.touchId.ReadValue(); touchOrigin = position; }
             if (touch.touchId.ReadValue() == touchId && (phase == UnityEngine.InputSystem.TouchPhase.Moved || phase == UnityEngine.InputSystem.TouchPhase.Stationary)) touchMove = Vector2.ClampMagnitude((position - touchOrigin) / 90f, 1);
             if (phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled) touchId = -1;
         }

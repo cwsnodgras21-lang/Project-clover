@@ -27,7 +27,7 @@ namespace ProjectClover
             var desired=restingRotation;
             if(IsPlayerNearby){var toward=player.transform.position-transform.position;toward.y=0;if(toward.sqrMagnitude>.01f)desired=Quaternion.LookRotation(-toward.normalized);}
             transform.rotation=Quaternion.Slerp(transform.rotation,desired,Time.deltaTime*5f);
-            if (!IsPlayerNearby) return;
+            if (!IsPlayerNearby || CloverPhoneChrome.BlocksPlay) return;
             if ((Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame)) Interact();
         }
@@ -55,9 +55,7 @@ namespace ProjectClover
         {
             if (!IsPlayerNearby || Time.timeScale == 0f || (hud && hud.HasSpeech)) return;
             var scale = CloverStorybookUI.Scale;
-            var safe = Screen.safeArea;
-            var size = 84 * scale;
-            var rect = new Rect(safe.xMax - size - 18 * scale, Screen.height - safe.yMin - size - 22 * scale, size, size);
+            var rect = CloverPhoneChrome.Place(Screen.width, Screen.height, Screen.safeArea, scale).Talk;
             CloverStorybookUI.Panel(rect);
             if (GUI.Button(rect, "Talk", CloverStorybookUI.Text(18, TextAnchor.MiddleCenter))) Interact();
         }

@@ -23,11 +23,10 @@ namespace ProjectClover
         void OnDisable() { if (IsPaused) Time.timeScale = 1; }
         void OnGUI()
         {
-            var scale = Mathf.Max(1f, Screen.height / 900f);
-            var safe = Screen.safeArea;
+            var scale = CloverStorybookUI.Scale;
             if (!IsPaused)
             {
-                var button = new Rect(safe.xMax - 72 * scale, Screen.height - safe.yMax + 16 * scale, 56 * scale, 50 * scale);
+                var button = CloverPhoneChrome.Place(Screen.width, Screen.height, Screen.safeArea, scale).Pause;
                 if (GUI.Button(button, "Ⅱ")) SetPaused(true);
                 return;
             }

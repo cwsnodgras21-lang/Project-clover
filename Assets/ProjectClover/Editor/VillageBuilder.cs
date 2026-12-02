@@ -187,7 +187,7 @@ namespace ProjectClover.Editor
             var cam=new GameObject("Village Camera").AddComponent<Camera>();cam.tag="MainCamera";cam.transform.position=V(10,8,-17);cam.transform.LookAt(V(0,1.7f,3));cam.orthographic=true;cam.orthographicSize=9.4f;cam.nearClipPlane=.1f;cam.farClipPlane=100;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=ArtMesh.Hex("CEE7E3");cam.allowHDR=false;cam.allowMSAA=true;cam.AdditionalCameraData().renderPostProcessing=false;
             cam.gameObject.AddComponent<CloverCameraFollow>().target=player.transform;
             cam.gameObject.AddComponent<AudioListener>();
-            var interfaceRoot=new GameObject("Clover Village Interface");interfaceRoot.AddComponent<CloverVillageHUD>();interfaceRoot.AddComponent<CloverPauseMenu>();
+            var interfaceRoot=new GameObject("Clover Village Interface");interfaceRoot.AddComponent<CloverVillageHUD>();interfaceRoot.AddComponent<CloverPauseMenu>();interfaceRoot.AddComponent<CloverPhoneChrome>();
             QualitySettings.SetQualityLevel(0,true);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),ScenePath);
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};

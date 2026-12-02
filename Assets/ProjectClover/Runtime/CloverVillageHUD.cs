@@ -60,9 +60,10 @@ namespace ProjectClover
                 GUI.Label(new Rect(chip.x + 14 * scale, chip.y + 28 * scale, chip.width - 22 * scale, 22 * scale), detail, CloverStorybookUI.Text(15, TextAnchor.MiddleLeft, FontStyle.Normal));
             }
             if (string.IsNullOrEmpty(message) || Time.time >= messageUntil) return;
-            var width = safe.width - 120 * scale;
+            var place = CloverPhoneChrome.Place(Screen.width, Screen.height, safe, scale);
             var height = speech ? 108 * scale : 68 * scale;
-            var card = new Rect(safe.xMin + 14 * scale, Screen.height - safe.yMin - height - 24 * scale, width, height);
+            var width = place.Landscape ? Mathf.Min(480f * scale, place.Dock.x - place.Picnic.xMax - 28f * scale) : safe.width - 120 * scale;
+            var card = place.SpeechCard(width, height, 14f * scale);
             var alpha = Mathf.Clamp01((messageUntil - Time.time) / .45f);
             var previous = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
