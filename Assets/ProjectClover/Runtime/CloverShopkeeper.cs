@@ -37,7 +37,7 @@ namespace ProjectClover
             if (!hud) hud = FindFirstObjectByType<CloverVillageHUD>();
             if (!hud) return;
             if (!hud.QuestAccepted)
-                hud.BeginQuest("The breeze scattered five lucky clovers. Could you gather them?");
+                hud.BeginQuest(CloverErrands.Clovers.Ask);
             else if (hud.CollectedCount < hud.TotalClovers)
             {
                 var left = hud.TotalClovers - hud.CollectedCount;
@@ -46,9 +46,9 @@ namespace ProjectClover
             else if (!hud.RewardClaimed)
             {
                 if (rewardVisual) rewardVisual.SetActive(true);
-                hud.ClaimReward("Every clover! Please take this Daisy Pin for your hat.");
+                hud.ClaimReward(CloverErrands.Clovers.Reward);
             }
-            else hud.ShowSpeech("Saffron", "That Daisy Pin looks perfect on you.");
+            else hud.ShowSpeech("Saffron", CloverErrands.Clovers.After);
         }
 
         void OnGUI()

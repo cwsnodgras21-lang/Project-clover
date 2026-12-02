@@ -46,7 +46,11 @@ namespace ProjectClover.Tests
             yield return null;
             var player=Object.FindFirstObjectByType<ProjectClover.CloverPlayerController>();
             Assert.That(player,Is.Not.Null);
-            Assert.That(Object.FindObjectsByType<ProjectClover.CloverCollectible>(FindObjectsSortMode.None).Length,Is.EqualTo(5));
+            var pickups=Object.FindObjectsByType<ProjectClover.CloverCollectible>(FindObjectsSortMode.None);
+            Assert.That(pickups.Count(item=>item.collectibleId.StartsWith("village-clover-")),Is.EqualTo(5));
+            Assert.That(pickups.Count(item=>item.collectibleId.StartsWith("village-berry-")),Is.EqualTo(3));
+            var gate=Object.FindFirstObjectByType<ProjectClover.CloverGate>();Assert.That(gate,Is.Not.Null);Assert.That(gate.IsOpen,Is.False);Assert.That(gate.worldId,Is.EqualTo(ProjectClover.CloverErrands.WorldId));
+            var pip=Object.FindFirstObjectByType<ProjectClover.CloverNeighbor>();Assert.That(pip,Is.Not.Null);
             var hud=Object.FindFirstObjectByType<ProjectClover.CloverVillageHUD>();var shopkeeper=Object.FindFirstObjectByType<ProjectClover.CloverShopkeeper>();
             Assert.That(hud,Is.Not.Null);Assert.That(shopkeeper,Is.Not.Null);
             var pause=Object.FindFirstObjectByType<ProjectClover.CloverPauseMenu>();Assert.That(pause,Is.Not.Null);pause.SetPaused(true);Assert.That(Time.timeScale,Is.Zero);pause.SetPaused(false);Assert.That(Time.timeScale,Is.EqualTo(1));
@@ -56,6 +60,11 @@ namespace ProjectClover.Tests
             shopkeeper.Interact();Assert.That(hud.RewardClaimed,Is.True);Assert.That(shopkeeper.rewardVisual.activeSelf,Is.True);
             ProjectClover.CloverSaveSystem.SavePlayerPosition(player.transform.position);ProjectClover.CloverSaveSystem.Reload();
             Assert.That(ProjectClover.CloverSaveSystem.Current.rewardClaimed,Is.True);Assert.That(ProjectClover.CloverSaveSystem.Current.collectedClovers.Count,Is.EqualTo(5));
+            pip.Interact();Assert.That(hud.BerryQuestAccepted,Is.True);
+            for(int i=0;i<3;i++){ProjectClover.CloverSaveSystem.MarkCollected($"village-berry-{i+1}");hud.RegisterBerry();}
+            pip.Interact();Assert.That(hud.BerryRewardClaimed,Is.True);Assert.That(pip.rewardVisual.activeSelf,Is.True);
+            ProjectClover.CloverSaveSystem.Reload();
+            Assert.That(ProjectClover.CloverSaveSystem.Current.berryRewardClaimed,Is.True);Assert.That(ProjectClover.CloverSaveSystem.Current.collectedClovers.Count,Is.EqualTo(8));
             var start=player.transform.position;
             player.Move(Vector2.right,.25f);
             Assert.That(Vector3.Distance(start,player.transform.position),Is.GreaterThan(.5f));
