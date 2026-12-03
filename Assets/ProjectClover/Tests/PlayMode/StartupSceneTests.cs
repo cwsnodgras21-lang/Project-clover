@@ -35,7 +35,10 @@ namespace ProjectClover.Tests
             Assert.That(Quaternion.Angle(rest,foot.localRotation),Is.GreaterThan(1),"Walk must deform the rig, not merely exist as a named take.");
             var skins=animator.GetComponentsInChildren<SkinnedMeshRenderer>();
             var bounds=skins[0].bounds;foreach(var skin in skins)bounds.Encapsulate(skin.bounds);
-            Assert.That(bounds.size.y,Is.InRange(1.8f,3.5f),"FBX import must preserve the authored meter scale.");
+            var scale=animator.transform.lossyScale.y;
+            Assert.That(scale,Is.EqualTo(ProjectClover.CloverCameraFollow.CharacterScale).Within(.01f));
+            Assert.That(bounds.size.y/scale,Is.InRange(1.8f,3.5f),"FBX import must preserve the authored meter scale.");
+            Assert.That(bounds.size.y,Is.LessThan(2f),"The rabbit must be shorter than the cottage door.");
         }
         [UnityTest]
         public IEnumerator VillageLoopHasMovementAndFiveCollectibles()
