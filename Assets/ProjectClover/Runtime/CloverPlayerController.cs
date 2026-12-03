@@ -69,7 +69,7 @@ namespace ProjectClover
                 touchOrigin = position;
             }
             if (touch.touchId.ReadValue() == touchId && (phase == UnityEngine.InputSystem.TouchPhase.Moved || phase == UnityEngine.InputSystem.TouchPhase.Stationary))
-                touchMove = Vector2.ClampMagnitude((position - touchOrigin) / 90f, 1f);
+                touchMove = Vector2.ClampMagnitude((position - touchOrigin) / StickReach(), 1f);
             if (phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled) touchId = -1;
             return true;
         }
@@ -85,7 +85,7 @@ namespace ProjectClover
                 touchOrigin = position;
             }
             if (touchId == PointerId && pointer.press.isPressed)
-                touchMove = Vector2.ClampMagnitude((position - touchOrigin) / 90f, 1f);
+                touchMove = Vector2.ClampMagnitude((position - touchOrigin) / StickReach(), 1f);
             if (touchId == PointerId && !pointer.press.isPressed) touchId = -1;
         }
 
@@ -107,16 +107,20 @@ namespace ProjectClover
         }
 
         void SetAnimation(string state) { if (!animator || animationState == state) return; animationState = state; animator.CrossFade(state, .12f); }
+        static float StickReach() { return Mathf.Max(90f, 58f * CloverStorybookUI.Scale); }
         void OnGUI()
         {
             if (touchId == -1 && CloverPhoneChrome.BlocksPlay) return;
             var scale = CloverStorybookUI.Scale;
+            var ring = 58f * scale;
+            var cap = 26f * scale;
+            var travel = Mathf.Min(70f * scale, Mathf.Max(36f, ring - cap));
             Vector2 center;
             Vector2 knob;
             if (touchId != -1)
             {
                 center = new Vector2(touchOrigin.x, Screen.height - touchOrigin.y);
-                knob = center + new Vector2(touchMove.x, -touchMove.y) * 70f * scale;
+                knob = center + new Vector2(touchMove.x, -touchMove.y) * travel;
             }
             else
             {
@@ -125,8 +129,6 @@ namespace ProjectClover
                 var y = place.Landscape ? Screen.height - place.Safe.yMin - 90f * scale : place.Dock.y - 90f * scale;
                 center = knob = new Vector2(x, y);
             }
-            var ring = 58f * scale;
-            var cap = 26f * scale;
             CloverStorybookUI.Fill(new Rect(center.x - ring, center.y - ring, ring * 2f, ring * 2f), new Color(1f, .95f, .86f, touchId == -1 ? .28f : .35f));
             CloverStorybookUI.Fill(new Rect(knob.x - cap, knob.y - cap, cap * 2f, cap * 2f), new Color(.95f, .78f, .48f, .85f));
         }
