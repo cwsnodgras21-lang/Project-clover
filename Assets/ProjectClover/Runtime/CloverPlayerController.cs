@@ -5,7 +5,7 @@ namespace ProjectClover
 {
     public sealed class CloverPlayerController : MonoBehaviour
     {
-        [SerializeField] float moveSpeed = 3.4f;
+        [SerializeField] float moveSpeed = 2.2f;
         [SerializeField] float turnSpeed = 12f;
         CharacterController character;
         Animator animator;

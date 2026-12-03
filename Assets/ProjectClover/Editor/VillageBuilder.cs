@@ -128,14 +128,14 @@ namespace ProjectClover.Editor
             float Rand(float a,float b)=>Mathf.Lerp(a,b,(float)random.NextDouble());
             var root=new GameObject("Village • reusable prefab instances").transform;
             Place("Cottage",V(-5,.05f,3),8,parent:root);Place("Shop",V(.1f,.05f,9),-8,parent:root);
-            var player=Place("Rabbit",V(-1,.08f,-3.5f),-12,1,parent:root);
+            var player=Place("Rabbit",V(-1,.08f,-3.5f),-12,CloverCameraFollow.CharacterScale,parent:root);
             var capsule=player.GetComponent<CapsuleCollider>();if(capsule)capsule.enabled=false;
             if(!player.TryGetComponent<CharacterController>(out var character)){character=player.AddComponent<CharacterController>();character.center=V(0,1.1f,0);character.height=2.2f;character.radius=.4f;character.stepOffset=.22f;}
             if(!player.TryGetComponent<CloverPlayerController>(out _))player.AddComponent<CloverPlayerController>();
             int pickupIndex=0;foreach(var position in new[]{V(-2,.1f,-.4f),V(-6.4f,.1f,1.1f),V(3.2f,.1f,5.2f),V(7.7f,.1f,5.6f),V(2.3f,.1f,-1.3f)})
             {var pickup=Place("CloverPickup",position,scale:1.25f,parent:root);pickup.GetComponent<CloverCollectible>().collectibleId=$"village-clover-{++pickupIndex}";}
             var reward=Place("DaisyPin",V(0,2.37f,-.47f),scale:.7f,parent:player.transform);reward.name="Daisy Pin Reward";reward.SetActive(false);
-            var shopkeeper=Place("ShopkeeperCat",V(.8f,.08f,6.15f),parent:root);shopkeeper.name="Saffron • Bluebell shopkeeper";
+            var shopkeeper=Place("ShopkeeperCat",V(.8f,.08f,6.15f),0,CloverCameraFollow.CharacterScale,root);shopkeeper.name="Saffron • Bluebell shopkeeper";
             var npcCollider=shopkeeper.AddComponent<CapsuleCollider>();npcCollider.center=V(0,1,0);npcCollider.height=2;npcCollider.radius=.45f;
             shopkeeper.AddComponent<CloverShopkeeper>().rewardVisual=reward;
             var pond=new ArtMesh();pond.Sphere(V(5,.06f,2),V(3.5f,.065f,4.4f),ArtMesh.Hex("69BCC6"),segments:64,rings:6);MeshObject("PondSurface",pond);

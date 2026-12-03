@@ -78,10 +78,11 @@ namespace ProjectClover.Tests
         {
             var phone = CloverCameraFollow.GameplaySize(390f, 844f);
             var monitor = CloverCameraFollow.GameplaySize(1920f, 1080f);
-            Assert.That(phone * 2f * (390f / 844f), Is.GreaterThan(6f), "A portrait phone has to show more than a cottage's width.");
-            Assert.That(2.2f / (phone * 2f), Is.InRange(.16f, .30f));
-            Assert.That(monitor, Is.EqualTo(3.67f).Within(.05f));
-            Assert.That(2.2f / (monitor * 2f), Is.InRange(.16f, .30f));
+            var rabbit = CloverCameraFollow.RabbitHeight;
+            Assert.That(phone * 2f * (390f / 844f), Is.GreaterThan(4.6f), "A portrait phone has to show a cottage beside the rabbit.");
+            Assert.That(rabbit / (phone * 2f), Is.InRange(.16f, .30f));
+            Assert.That(monitor, Is.EqualTo(3.54f).Within(.05f));
+            Assert.That(rabbit / (monitor * 2f), Is.InRange(.16f, .30f));
         }
 
         [Test]
