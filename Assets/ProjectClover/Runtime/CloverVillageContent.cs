@@ -19,8 +19,10 @@ namespace ProjectClover
             var player = Object.FindFirstObjectByType<CloverPlayerController>();
             if (!material || !player) return;
             var root = new GameObject("Village Errands").transform;
-            foreach (var spot in new[] { new Vector3(16.5f, .15f, 5.2f), new Vector3(18.2f, .15f, 7.4f), new Vector3(20.4f, .15f, 5.8f) })
-                Hedge(spot, material, root);
+            var spots = new[] { new Vector3(16.5f, .15f, 5.2f), new Vector3(18.2f, .15f, 7.4f), new Vector3(20.4f, .15f, 5.8f) };
+            var bush = Template("BushRose");
+            if (!bush)
+                foreach (var spot in spots) Hedge(spot, material, root);
             for (var i = 0; i < 3; i++)
             {
                 var berry = new GameObject($"village-berry-{i + 1}");
@@ -63,6 +65,73 @@ namespace ProjectClover
             feel.isTrigger = true;
             feel.size = new Vector3(3.4f, 1.6f, 1.2f);
             approach.AddComponent<CloverGate>();
+            Dress(root, spots, bush);
+        }
+
+        static void Dress(Transform root, Vector3[] hedgeSpots, GameObject bush)
+        {
+            var white = Template("BushWhite");
+            var rose = Template("FlowersRose");
+            var lavender = Template("FlowersLavender");
+            var whiteFlowers = Template("FlowersWhite");
+            var grass = Template("GrassClump");
+            var stone = Template("SteppingStone");
+            var fence = Template("Fence");
+            var lantern = Template("Lantern");
+            var rock = Template("RockMoss");
+            var blossom = Template("TreeBlossom");
+            var green = Template("TreeGreen");
+            for (var i = 0; i < hedgeSpots.Length; i++)
+            {
+                var spot = hedgeSpots[i];
+                Spawn(bush, spot, 20f * i, 1.15f, root);
+                Spawn(i == 1 ? white : bush, spot + new Vector3(.85f, -.05f, .4f), 40f + i * 15f, .8f, root);
+                Spawn(rose, spot + new Vector3(-.7f, -.05f, .55f), i * 25f, .9f, root);
+                Spawn(grass, spot + new Vector3(.2f, -.06f, -.7f), i * 30f, 1f, root);
+            }
+            for (var i = 0; i < 5; i++)
+            {
+                var t = i / 4f;
+                Spawn(stone, Vector3.Lerp(new Vector3(18.6f, .1f, 7.6f), new Vector3(17.3f, .1f, 4.15f), t), 15f + i * 20f, .9f, root);
+            }
+            for (var i = 0; i < 8; i++)
+            {
+                var t = i / 7f;
+                Spawn(stone, Vector3.Lerp(new Vector3(2.1f, .1f, 8.2f), new Vector3(6f, .1f, 15.3f), t), i * 18f, .95f, root);
+                if (i % 2 == 0) Spawn(grass, Vector3.Lerp(new Vector3(2.8f, .06f, 8.5f), new Vector3(6.7f, .06f, 15.1f), t), i * 12f, .85f, root);
+            }
+            Spawn(whiteFlowers, new Vector3(4.4f, .08f, 15.5f), 10f, .9f, root);
+            Spawn(lavender, new Vector3(7.5f, .08f, 15.6f), -15f, .9f, root);
+            Spawn(fence, new Vector3(3.3f, 0f, 16.6f), 0f, 1f, root);
+            Spawn(fence, new Vector3(8.7f, 0f, 16.6f), 0f, 1f, root);
+            Spawn(lantern, new Vector3(8.15f, 0f, 15.7f), 0f, .85f, root);
+            Spawn(blossom, new Vector3(3.2f, 0f, 17.5f), 25f, 1.05f, root);
+            Spawn(green, new Vector3(14.8f, 0f, 8.4f), 40f, 1.1f, root);
+            for (var i = 0; i < 6; i++)
+            {
+                var z = -1f + i * 2.3f;
+                Spawn(i % 2 == 0 ? whiteFlowers : lavender, new Vector3(11.6f, .08f, z), i * 22f, .85f, root);
+                Spawn(i % 3 == 0 ? rock : grass, new Vector3(12.5f, .06f, z + .6f), i * 17f, i % 3 == 0 ? .7f : .9f, root);
+            }
+        }
+
+        static GameObject Template(string name)
+        {
+            foreach (var transform in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (transform.name != name) continue;
+                if (transform.parent && transform.parent.name == "Village Errands") continue;
+                return transform.gameObject;
+            }
+            return null;
+        }
+
+        static void Spawn(GameObject template, Vector3 position, float yaw, float scale, Transform parent)
+        {
+            if (!template) return;
+            var copy = Object.Instantiate(template, position, Quaternion.Euler(0f, yaw, 0f), parent);
+            copy.name = template.name;
+            copy.transform.localScale = Vector3.one * scale;
         }
 
         static void Hedge(Vector3 spot, Material material, Transform parent)
@@ -103,12 +172,17 @@ namespace ProjectClover
             var vertices = new List<Vector3>();
             var colors = new List<Color>();
             var triangles = new List<int>();
-            AddBall(vertices, colors, triangles, new Vector3(0f, .55f, 0f), .38f, Cream);
-            AddBall(vertices, colors, triangles, new Vector3(0f, .62f, .22f), .16f, Blossom);
-            AddBall(vertices, colors, triangles, new Vector3(0f, 1.05f, .05f), .28f, Cream);
-            AddBall(vertices, colors, triangles, new Vector3(0f, 1.08f, .28f), .08f, new Color(0.86f, 0.55f, 0.28f));
-            AddBall(vertices, colors, triangles, new Vector3(-.1f, 1.14f, .22f), .04f, Cocoa);
-            AddBall(vertices, colors, triangles, new Vector3(.1f, 1.14f, .22f), .04f, Cocoa);
+            AddBall(vertices, colors, triangles, new Vector3(0f, .42f, 0f), .34f, Cream);
+            AddBall(vertices, colors, triangles, new Vector3(0f, .48f, .22f), .14f, Blossom);
+            AddBall(vertices, colors, triangles, new Vector3(-.16f, .22f, .08f), .1f, Cream);
+            AddBall(vertices, colors, triangles, new Vector3(.16f, .22f, .08f), .1f, Cream);
+            AddBall(vertices, colors, triangles, new Vector3(0f, .92f, .04f), .26f, Cream);
+            AddBall(vertices, colors, triangles, new Vector3(-.16f, 1.12f, 0f), .1f, Cream);
+            AddBall(vertices, colors, triangles, new Vector3(.16f, 1.12f, 0f), .1f, Cream);
+            AddBall(vertices, colors, triangles, new Vector3(0f, .96f, .24f), .07f, new Color(0.86f, 0.55f, 0.28f));
+            AddBall(vertices, colors, triangles, new Vector3(-.08f, 1.02f, .2f), .035f, Cocoa);
+            AddBall(vertices, colors, triangles, new Vector3(.08f, 1.02f, .2f), .035f, Cocoa);
+            AddBall(vertices, colors, triangles, new Vector3(0f, .78f, .18f), .08f, Leaf);
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.SetTriangles(triangles, 0);

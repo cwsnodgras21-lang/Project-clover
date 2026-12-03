@@ -69,7 +69,7 @@ namespace ProjectClover.Tests
             player.Move(Vector2.right,.25f);
             Assert.That(Vector3.Distance(start,player.transform.position),Is.GreaterThan(.5f));
             player.Move(Vector2.right,100f);Assert.That(player.transform.position.x,Is.InRange(-14f,34f));Assert.That(player.transform.position.z,Is.InRange(-10f,20f));
-            Assert.That(Camera.main.orthographicSize,Is.EqualTo(3.7f).Within(.01f));
+            Assert.That(Camera.main.orthographicSize,Is.EqualTo(ProjectClover.CloverCameraFollow.GameplaySize(Screen.width,Screen.height)).Within(.05f));
         }
     }
 }

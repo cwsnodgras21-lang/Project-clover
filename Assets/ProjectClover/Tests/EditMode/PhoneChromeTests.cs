@@ -74,6 +74,17 @@ namespace ProjectClover.Tests
         }
 
         [Test]
+        public void PortraitCameraFitsACottageAndLandscapeStaysClose()
+        {
+            var phone = CloverCameraFollow.GameplaySize(390f, 844f);
+            var monitor = CloverCameraFollow.GameplaySize(1920f, 1080f);
+            Assert.That(phone * 2f * (390f / 844f), Is.GreaterThan(6f), "A portrait phone has to show more than a cottage's width.");
+            Assert.That(2.2f / (phone * 2f), Is.InRange(.16f, .30f));
+            Assert.That(monitor, Is.EqualTo(3.67f).Within(.05f));
+            Assert.That(2.2f / (monitor * 2f), Is.InRange(.16f, .30f));
+        }
+
+        [Test]
         public void StorybookFontsAndQuestChimeAreImported()
         {
             Assert.That(Resources.Load<Font>("Fonts/Fredoka-SemiBold"), Is.Not.Null);
